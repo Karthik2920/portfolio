@@ -10,6 +10,9 @@ Personal portfolio for a Forward Deployed Engineer. Plain HTML, CSS and JavaScri
 - **Live demos**
   - *Cutover*: kill a checkpointed 1,000-row migration midway and resume it with zero duplicates (or turn checkpoints off and watch duplicates pile up)
   - *Dockside*: a budget slider that picks the cheapest of 81 supply-recovery strategies
+- **Eligibility demo**: synthetic insurance-eligibility reconciliation (auto-resolve, retry queue, human review)
+- **Case studies** (`/projects/*`) and **notes** (`/notes/*`): static pages
+- **Ask about my work**: chat answered by Claude from a fixed set of sources, with citations (`api/chat.js`, sources in `api/_corpus.js`)
 - In-page résumé viewer with PDF download
 - ⌘K / Ctrl K command menu
 - Light and dark mode, reduced-motion support
@@ -25,6 +28,9 @@ Personal portfolio for a Forward Deployed Engineer. Plain HTML, CSS and JavaScri
 | `demos.js` | Cutover and Dockside simulations |
 | `resume.pdf`, `resume-*.png` | Résumé file and its page images |
 | `photo.jpg`, `og.png` | Profile photo and social preview image |
+| `projects/`, `notes/` | Case study and note pages |
+| `api/chat.js`, `api/_corpus.js` | Chat function and the only sources it may answer from |
+| `vercel.json`, `robots.txt`, `sitemap.xml`, `404.html` | Hosting config and SEO |
 
 ## Run locally
 
@@ -35,4 +41,8 @@ python3 -m http.server 8000
 
 ## Deploy
 
-Hosted on Vercel as a static site. Every push to `main` deploys automatically.
+Hosted on Vercel. Every push to `main` deploys automatically.
+
+The chat needs one environment variable in the Vercel project: `ANTHROPIC_API_KEY` (Production). Without it the chat replies that it isn't available; the rest of the site is unaffected. Set a monthly spend limit on the Anthropic Console as the hard cost backstop; the function's own rate limits are per instance and best-effort.
+
+To change what the chat knows, edit `api/_corpus.js`. Keep every statement true; the assistant repeats it.

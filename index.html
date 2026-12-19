@@ -16,10 +16,29 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Karthik Saraf",
+  "url": "https://karthiksaraf.dev/",
+  "image": "https://karthiksaraf.dev/photo.jpg",
+  "jobTitle": "Forward Deployed Engineer",
+  "worksFor": { "@type": "Organization", "name": "Athelas" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of North Texas" },
+    { "@type": "CollegeOrUniversity", "name": "SRM Institute of Science and Technology" }
+  ],
+  "address": { "@type": "PostalAddress", "addressRegion": "TX", "addressCountry": "US" },
+  "email": "mailto:karthik@myjobsmail.com",
+  "sameAs": [
+    "https://www.linkedin.com/in/karthik-saraf-6b12b4247/",
+    "https://github.com/Karthik2920"
+  ],
+  "knowsAbout": ["Forward deployed engineering", "Python", "FastAPI", "React", "SQL", "Machine learning", "Retrieval-augmented generation", "Data engineering"]
+}
+</script>
 </head>
 <body>
 
@@ -27,12 +46,12 @@
 
 <header class="nav" id="nav">
   <div class="nav-in">
-    <a href="#top" class="brand"><span class="avatar sm"><img src="photo.jpg" alt="" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <a href="#top" class="brand"><span class="avatar sm"><img src="photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
     <nav class="links">
       <a href="#work">Work</a>
       <a href="#projects">Projects</a>
       <a href="#demos">Demos</a>
-      <a href="#skills">Skills</a>
+      <a href="/notes">Notes</a>
       <button type="button" class="kbtn" id="kbtn" aria-label="Open command menu"><span id="kkey">⌘K</span></button>
       <a href="#contact" class="pill">Contact</a>
     </nav>
@@ -69,7 +88,7 @@
         <div class="stat rv"><b data-to="28" data-suf="%">0</b><span>less manual exception review at Athelas</span></div>
         <div class="stat rv"><b data-to="8" data-pre="+" data-suf=" pts">0</b><span>held-out precision over a logistic regression baseline at ZOHO</span></div>
         <div class="stat rv"><b data-to="12000">0</b><span>lead records scored per batch with automated validation</span></div>
-        <div class="stat rv"><b data-to="600" data-suf="K+">0</b><span>sales records through a Bronze, Silver and Gold pipeline</span></div>
+        <div class="stat rv"><b data-to="81">0</b><span>supply-recovery strategies compared in one Dockside run</span></div>
       </div>
     </div>
   </section>
@@ -140,10 +159,11 @@
   <section class="demos alt" id="demos">
     <div class="wrap">
       <h2 class="rv">Don’t take my word for it.</h2>
-      <p class="lede rv">Two projects rebuilt as live simulations. Break them.</p>
+      <p class="lede rv">Two of my projects rebuilt as live simulations, plus a model of the eligibility reconciliation I work on day to day. Break them.</p>
       <div class="seg rv" role="tablist" aria-label="Demos">
         <button type="button" role="tab" id="t-cut" data-tab="cut" aria-selected="true" aria-controls="p-cut">Cutover</button>
         <button type="button" role="tab" id="t-dock" data-tab="dock" aria-selected="false" aria-controls="p-dock" tabindex="-1">Dockside</button>
+        <button type="button" role="tab" id="t-elig" data-tab="elig" aria-selected="false" aria-controls="p-elig" tabindex="-1">Eligibility</button>
       </div>
 
       <div class="demo rv" id="p-cut" role="tabpanel" aria-labelledby="t-cut">
@@ -170,28 +190,58 @@
         <p class="note">Illustrative simulation of Cutover’s checkpoint, rollback and idempotent resume logic.</p>
       </div>
 
+      <div class="demo" id="p-elig" role="tabpanel" aria-labelledby="t-elig" hidden>
+        <div class="demo-head">
+          <div>
+            <h3>Fourteen insurance checks. Only the real problems reach a person.</h3>
+            <p>A clinic's patient records are checked against the insurer's eligibility responses. Formatting noise is fixed automatically by validated field mappings, timeouts go to a retry queue, and only genuine mismatches land in the review queue, with the differing fields highlighted.</p>
+          </div>
+        </div>
+        <div class="meters">
+          <div class="meter"><b id="eOk">0</b><span><i class="dot ok"></i>Verified</span></div>
+          <div class="meter"><b id="eAuto">0</b><span><i class="dot c"></i>Auto-resolved</span></div>
+          <div class="meter"><b id="eRetry">0</b><span><i class="dot u"></i>Retrying</span></div>
+          <div class="meter"><b id="eReview">0</b><span><i class="dot d"></i>Needs a person</span></div>
+        </div>
+        <div class="ctrl">
+          <button type="button" class="btn" id="eRun">Run eligibility checks</button>
+          <button type="button" class="btn ghost" id="eRetryBtn" disabled>Retry timeouts</button>
+          <button type="button" class="link" id="eReset">Reset</button>
+          <div class="seg mini" role="group" aria-label="Filter">
+            <button type="button" data-f="all" aria-pressed="true">All</button>
+            <button type="button" data-f="review" aria-pressed="false">Needs a person</button>
+            <button type="button" data-f="auto" aria-pressed="false">Auto-resolved</button>
+          </div>
+        </div>
+        <ul class="elig" id="eList"></ul>
+        <p class="note">Synthetic patients and simplified rules, built to show the shape of eligibility reconciliation. Not production code or real data.</p>
+      </div>
+
       <div class="demo" id="p-dock" role="tabpanel" aria-labelledby="t-dock" hidden>
         <div class="demo-head">
           <div>
             <h3>A supplier slips. Pick the cheapest recovery.</h3>
-            <p>Four orders are hit. Each can wait and pay a late penalty, be expedited, or move to an alternate supplier with room for two orders. That makes 81 strategies. Set the cash you can spend now.</p>
+            <p>Shipment SHP-101 of control modules is 5 days late, and four customer orders depend on it. Each of four inbound shipments can wait, be expedited or move to an alternate supplier: 81 plans. Set the recovery budget and the engine picks the cheapest plan, counting late penalties.</p>
           </div>
         </div>
         <div class="dock">
           <div>
-            <label class="range" for="budget">Upfront budget <output id="bOut">$400</output></label>
-            <input type="range" id="budget" min="0" max="1200" step="50" value="400">
-            <svg id="plot" role="img" aria-label="Scatter of 81 strategies: upfront spend against total cost"></svg>
+            <label class="range" for="budget">Recovery budget <output id="bOut">$1,500</output></label>
+            <input type="range" id="budget" min="0" max="4000" step="50" value="1500">
+            <svg id="plot" role="img" aria-label="Scatter of 81 recovery plans: recovery spend against total cost"></svg>
           </div>
           <div class="plan">
             <p class="when">Best plan within budget</p>
             <p class="total" id="dTotal">$0</p>
             <p class="ontime" id="dOn"></p>
+            <p class="when sub">Shipments</p>
             <ul id="dPlan"></ul>
+            <p class="when sub">Customer orders</p>
+            <ul id="dOrders"></ul>
             <div class="vs" id="dVs"></div>
           </div>
         </div>
-        <p class="note">Illustrative recreation of Dockside’s synthetic scenario: $1,700 if you wait it out, $850 at best.</p>
+        <p class="note">Every number comes from running Dockside’s own planning engine on its synthetic sample data: $1,700 if you wait it out, $850 at best, $950 to get every order on time.</p>
       </div>
     </div>
   </section>
@@ -218,7 +268,7 @@
 
   <section class="dark contact" id="contact">
     <div class="wrap">
-      <div class="avatar lg rv"><img src="photo.jpg" alt="Karthik Saraf" onerror="this.remove()"><span>KS</span></div>
+      <div class="avatar lg rv"><img src="photo.jpg" alt="Karthik Saraf" width="520" height="520" loading="lazy" onerror="this.remove()"><span>KS</span></div>
       <h2 class="rv">Let’s build something<br>that ships.</h2>
       <p class="lede rv">Open to forward deployed, solutions and applied ML engineering roles.</p>
       <div class="ctas rv">
@@ -245,6 +295,27 @@
     <ul id="pall" role="listbox"></ul>
     <p class="pal-foot">↑ ↓ to move · Enter to select · Esc to close</p>
   </div>
+</div>
+
+<button type="button" class="ask-fab" id="askOpen" aria-haspopup="dialog"><span class="spark" aria-hidden="true"></span>Ask about my work</button>
+<div class="ask" id="ask" role="dialog" aria-modal="false" aria-labelledby="askTitle" hidden>
+  <div class="ask-head">
+    <div><b id="askTitle">Ask about my work</b><small>Answers come only from my résumé and project write-ups, with sources.</small></div>
+    <button type="button" class="rvw-x" id="askClose" aria-label="Close">×</button>
+  </div>
+  <div class="ask-log" id="askLog" aria-live="polite">
+    <div class="msg bot">Hi! I can answer questions about Karthik's experience, projects and skills. Try one of these:</div>
+    <div class="sugs" id="askSugs">
+      <button type="button">What did he build at Athelas?</button>
+      <button type="button">Has he worked with healthcare data?</button>
+      <button type="button">How does Cutover recover from a crash?</button>
+      <button type="button">What's his experience with RAG and LLMs?</button>
+    </div>
+  </div>
+  <form class="ask-form" id="askForm">
+    <input id="askQ" type="text" maxlength="500" placeholder="Ask a question…" autocomplete="off" aria-label="Your question">
+    <button type="submit" class="btn sm" id="askSend">Send</button>
+  </form>
 </div>
 
 <div class="rvw" id="rvw" role="dialog" aria-modal="true" aria-label="Résumé" hidden>

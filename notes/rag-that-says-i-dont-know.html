@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teaching a RAG agent to say “I don&#x27;t know”. · Karthik Saraf</title>
+<meta name="description" content="Two small bugs, one lesson: in retrieval-augmented generation, the refusal path needs as much engineering as the answer path.">
+<meta property="og:title" content="Teaching a RAG agent to say “I don&#x27;t know”.">
+<meta property="og:description" content="Two small bugs, one lesson: in retrieval-augmented generation, the refusal path needs as much engineering as the answer path.">
+<meta property="og:image" content="https://karthiksaraf.dev/og.png">
+<meta property="og:url" content="https://karthiksaraf.dev/notes/rag-that-says-i-dont-know">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthiksaraf.dev/notes/rag-that-says-i-dont-know">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page">
+<header class="nav on">
+  <div class="nav-in">
+    <a href="/" class="brand"><span class="avatar sm"><img src="/photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="/#projects">Projects</a>
+      <a href="/notes">Notes</a>
+      <a href="/#demos">Demos</a>
+      <a href="/#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="article">
+<div class="wrap art-hero">
+  <p class="kicker">Note</p>
+  <h1>Teaching a RAG agent to say “I don't know”.</h1>
+  <p class="lede">Two small bugs, one lesson: in retrieval-augmented generation, the refusal path needs as much engineering as the answer path.</p>
+  <p class="byline">Karthik Saraf · <time datetime="2026-12-19">19 Dec 2026</time> · 3 min read</p>
+</div>
+<section><div class="wrap prose">
+
+<p>Our team built a RAG agent for ML interview prep: upload deep learning papers and notes, then ask questions and get answers with citations. The happy path came together quickly. The interesting work was everything around a question the corpus can't answer.</p>
+<h2>Bug one: it answered everything</h2>
+<p>Asked “What is the capital of France?”, the agent cheerfully answered. Nothing in a deep learning corpus mentions Paris, so where did the answer come from? The vector store always returns its top matches, however weak, and the similarity-threshold filter that should have dropped them had been commented out. The model received loosely related chunks, treated them as context, and filled the gap from its own training.</p>
+<p>The fix was two lines: turn the filter back on and raise the threshold from 0.3 to 0.55, so weak matches never reach the model.</p>
+<h2>Bug two: the refusal vanished</h2>
+<p>With the filter working, off-topic questions retrieved nothing, and the graph had a conditional edge that jumped straight to the end in that case. Correct in spirit, but it meant no response object was produced, so the UI had nothing to show.</p>
+<p>We changed the graph so every query passes through the generation node, and that node owns the refusal: it returns “The provided context does not contain enough information to answer this question”, with no sources attached, in the same structured format as a real answer.</p>
+<h2>What I took from it</h2>
+<ul class="list">
+<li><b>Refusal is a feature, so give it a code path.</b> It deserves the same structure, tests and UI treatment as an answer.</li>
+<li><b>Thresholds are product decisions.</b> 0.3 versus 0.55 decides whether users see a confident wrong answer or an honest gap.</li>
+<li><b>Test the negative cases on purpose.</b> Our QA list included an off-topic question, a duplicate upload (0 added, 453 skipped) and a cross-topic question, not just questions we knew it could answer.</li>
+</ul>
+<p>A fluent wrong answer costs more trust than a transparent “I don't know”. Most of the engineering is in making sure the system knows the difference.</p>
+
+</div></section>
+<div class="wrap pager"><a href="/projects/rag-agent"><small>Case study</small><b>RAG interview-prep agent →</b></a><a href="/notes"><small>Back to</small><b>All notes →</b></a></div>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Karthik Saraf · <a href="/">karthiksaraf.dev</a></div></footer>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

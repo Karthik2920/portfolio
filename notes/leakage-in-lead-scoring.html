@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The feature that made my lead-scoring model look brilliant was the problem. · Karthik Saraf</title>
+<meta name="description" content="Why I threw out post-conversion signals, and why an honest 8-point gain beats an inflated one.">
+<meta property="og:title" content="The feature that made my lead-scoring model look brilliant was the problem.">
+<meta property="og:description" content="Why I threw out post-conversion signals, and why an honest 8-point gain beats an inflated one.">
+<meta property="og:image" content="https://karthiksaraf.dev/og.png">
+<meta property="og:url" content="https://karthiksaraf.dev/notes/leakage-in-lead-scoring">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthiksaraf.dev/notes/leakage-in-lead-scoring">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page">
+<header class="nav on">
+  <div class="nav-in">
+    <a href="/" class="brand"><span class="avatar sm"><img src="/photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="/#projects">Projects</a>
+      <a href="/notes">Notes</a>
+      <a href="/#demos">Demos</a>
+      <a href="/#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="article">
+<div class="wrap art-hero">
+  <p class="kicker">Note</p>
+  <h1>The feature that made my lead-scoring model look brilliant was the problem.</h1>
+  <p class="lede">Why I threw out post-conversion signals, and why an honest 8-point gain beats an inflated one.</p>
+  <p class="byline">Karthik Saraf · <time datetime="2026-12-19">19 Dec 2026</time> · 4 min read</p>
+</div>
+<section><div class="wrap prose">
+
+<p>Lead scoring sounds simple: look at past leads, learn which ones converted, and rank new leads by how much they resemble the winners. The first model you build this way usually looks fantastic. Mine did. That was the warning sign.</p>
+<h2>Leakage hides in the timeline</h2>
+<p>A CRM records everything that ever happened to a lead, including what happened <i>after</i> it converted. A lead that became a customer gets onboarding emails, a contract record, more account activity. If those signals sit in the training table, the model learns a shortcut: “leads with lots of post-sale activity convert.” True, and useless. At prediction time, a new lead has none of that history yet.</p>
+<p>The fix is to stop thinking of the training set as a table and start thinking of it as a timeline. For every lead, pick the moment you would actually have scored it, and only use what was known at that moment.</p>
+<h2>What I changed</h2>
+<ul class="list">
+<li><b>Time-aware extraction.</b> I rebuilt the training data with SQL and Pandas so each lead's features were cut off at its scoring time, and anything recorded after conversion was excluded.</li>
+<li><b>Behaviour and recency features</b> that a salesperson could actually see on day one: how recently and how often the lead engaged, not what happened after the deal closed.</li>
+<li><b>Reproducible, time-aware evaluation.</b> Fixed splits built from the same time-cut data, so the held-out score reflects what the model will actually see.</li>
+</ul>
+<h2>The number went down, then honestly up</h2>
+<p>Removing leakage makes your metrics drop, sometimes a lot, and that feels like going backwards. It isn't. The honest model, gradient boosting on clean features, beat an established logistic regression baseline by <b>8 percentage points of held-out precision</b>. That gain is real because both models were judged on the same leak-free data.</p>
+<h2>Accuracy was the wrong target anyway</h2>
+<p>Most leads don't convert, so a model can score high accuracy by being pessimistic about everyone. The sales team didn't need accuracy; they needed the top of the list to be worth calling. So I tuned classification thresholds per lead segment against false positives and class imbalance, and watched for feature drift, instead of optimising one global number.</p>
+<h2>The general lesson</h2>
+<p>When a model looks too good, ask one question before celebrating: <b>would I have known this at the moment I need the prediction?</b> If the answer for any feature is no, the impressive number is measuring the past, not predicting the future.</p>
+
+</div></section>
+<div class="wrap pager"><a href="/#how"><small>Related</small><b>How I work →</b></a><a href="/notes"><small>Back to</small><b>All notes →</b></a></div>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Karthik Saraf · <a href="/">karthiksaraf.dev</a></div></footer>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

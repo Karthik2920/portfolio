@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idempotent resume: the one rule that makes migrations recoverable. · Karthik Saraf</title>
+<meta name="description" content="A migration that can be killed at any moment and safely restarted comes down to where you write the checkpoint.">
+<meta property="og:title" content="Idempotent resume: the one rule that makes migrations recoverable.">
+<meta property="og:description" content="A migration that can be killed at any moment and safely restarted comes down to where you write the checkpoint.">
+<meta property="og:image" content="https://karthiksaraf.dev/og.png">
+<meta property="og:url" content="https://karthiksaraf.dev/notes/idempotent-resume">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthiksaraf.dev/notes/idempotent-resume">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page">
+<header class="nav on">
+  <div class="nav-in">
+    <a href="/" class="brand"><span class="avatar sm"><img src="/photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="/#projects">Projects</a>
+      <a href="/notes">Notes</a>
+      <a href="/#demos">Demos</a>
+      <a href="/#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="article">
+<div class="wrap art-hero">
+  <p class="kicker">Note</p>
+  <h1>Idempotent resume: the one rule that makes migrations recoverable.</h1>
+  <p class="lede">A migration that can be killed at any moment and safely restarted comes down to where you write the checkpoint.</p>
+  <p class="byline">Karthik Saraf · <time datetime="2026-12-19">19 Dec 2026</time> · 4 min read</p>
+</div>
+<section><div class="wrap prose">
+
+<p>Every data migration eventually gets interrupted: a deploy, a crash, a laptop lid closing. The question that matters is not whether it stops, but what state it leaves behind. The worst answer is “we're not sure which records made it.”</p>
+<p>When I built <a href="/projects/cutover">Cutover</a>, a CRM migration workspace, I wanted interruption to be boring. The design came down to one rule.</p>
+<h2>Write the record and the checkpoint together</h2>
+<p>The naive loop writes a record, then updates a progress marker. Crash between those two steps and you get a record that's written but not recorded as written. On restart, it's written again: a duplicate contact, a double charge, a second welcome email.</p>
+<p>Cutover's destination is an embedded SQLite CRM, so the record write and its checkpoint go into <b>the same transaction</b>. Either both commit or neither does. There is no in-between state to recover from.</p>
+<pre># simplified sketch of the idea, not Cutover's literal code
+for row in pending_rows(job):
+    with db.transaction():
+        upsert_contact(row)          # the write
+        mark_committed(job, row.id)  # the checkpoint, same transaction</pre>
+<h2>Make running twice harmless</h2>
+<p>Resume reads the journal and continues from the next pending row, so committed rows are never touched again. Running a completed job is a no-op. That's what idempotent means in practice: you can press the button again without thinking.</p>
+<p>The proof is a benchmark, not a claim. It migrates 1,000 contacts, interrupts after 250 committed writes, starts a <i>fresh</i> engine, resumes, and checks the result: 999 inserts, 1 update, <b>zero duplicate emails</b>. The test suite goes further and kills the process outright.</p>
+<h2>The honest caveat</h2>
+<p>This works because the checkpoint and the CRM share a database. Point the same code at a remote CRM API and the guarantee disappears: the API call can succeed while your local commit fails, or time out after it actually succeeded. A real adapter needs idempotency keys the destination understands, a durable outbox, classification of which errors are safe to retry, and reconciliation after uncertain responses.</p>
+<p>Knowing where a guarantee stops is as important as building it. You can try the interruption yourself in the <a href="/#demos">live simulation</a>.</p>
+
+</div></section>
+<div class="wrap pager"><a href="/projects/cutover"><small>Case study</small><b>Cutover →</b></a><a href="/notes"><small>Back to</small><b>All notes →</b></a></div>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Karthik Saraf · <a href="/">karthiksaraf.dev</a></div></footer>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutover case study · Karthik Saraf</title>
+<meta name="description" content="How Cutover makes CRM migrations recoverable: rehearsals, transactional checkpoints, idempotent resume and conflict-aware rollback.">
+<meta property="og:title" content="Cutover case study">
+<meta property="og:description" content="How Cutover makes CRM migrations recoverable: rehearsals, transactional checkpoints, idempotent resume and conflict-aware rollback.">
+<meta property="og:image" content="https://karthiksaraf.dev/og.png">
+<meta property="og:url" content="https://karthiksaraf.dev/projects/cutover">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthiksaraf.dev/projects/cutover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page">
+<header class="nav on">
+  <div class="nav-in">
+    <a href="/" class="brand"><span class="avatar sm"><img src="/photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="/#projects">Projects</a>
+      <a href="/notes">Notes</a>
+      <a href="/#demos">Demos</a>
+      <a href="/#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="article">
+<div class="wrap art-hero">
+  <p class="kicker">Case study · Data migration</p>
+  <h1>Cutover: a CRM migration you can kill halfway.</h1>
+  <p class="lede">Customer data migrations fail in the messy middle: a process dies after some writes, and nobody knows which records made it. Cutover makes interruption and recovery something you can demonstrate, not just promise.</p>
+  <div class="meta"><p><b>Role</b>Solo: design, engine, API, UI, tests</p><p><b>Stack</b>Python 3.11+, SQLite, buildless JS, GitHub Actions</p><p><b>Code</b><a href="https://github.com/Karthik2920/cutover">github.com/Karthik2920/cutover</a></p><p><b>Try it</b><a href="/#demos">Live simulation ›</a></p></div>
+</div><section><div class="wrap">
+<h2>The problem</h2>
+<div class="prose">
+<p>A fictional manufacturer, Northstar, is consolidating CRM exports. One file says <code>Full Name</code> and <code>Email Address</code>; another says <code>contact_name</code> and <code>work_email</code>. Some contacts are duplicated or invalid, and one already exists in the destination and needs updating.</p>
+<p>The operator running the migration needs two answers before pressing go: <b>which rows will be excluded</b>, and <b>how do I recover if this stops partway?</b></p>
+</div>
+</div></section><section><div class="wrap">
+<h2>How it works</h2>
+<ol class="flow"><li class=""><b>CSV + mapping</b><span>operator reviews suggested field mapping</span></li><li class=""><b>Rehearsal</b><span>validate every row, write nothing</span></li><li class=""><b>Row journal</b><span>durable per-record state</span></li><li class="hl"><b>Migration engine</b><span>insert/update + checkpoint</span></li><li class=""><b>SQLite</b><span>mock CRM and checkpoints, one transaction</span></li><li class=""><b>Report / rollback</b><span>reconciliation and before-images</span></li></ol><div class="prose">
+<p>The HTTP layer (<code>app.py</code>) serves an allowlisted set of files and JSON endpoints and serialises all mutations. Validation and every SQLite transaction live in <code>core.py</code>; the browser UI holds no database logic. Jobs move through <code>ready → running → interrupted → running → completed</code>, and either of the last two can be rolled back.</p>
+</div>
+</div></section><section><div class="wrap">
+<h2>Decisions and trade-offs</h2>
+<div class="cards"><div class="dec"><h3>Checkpoint and write in the same transaction</h3><p>The destination is an embedded SQLite CRM, so each record and its checkpoint commit atomically. A crash can never leave a record written but unrecorded.</p><p class="cost">This guarantee does not carry over to a remote CRM API. That would need idempotency keys, retry classification, a durable outbox and reconciliation after uncertain responses.</p></div><div class="dec"><h3>Rehearse before anything is written</h3><p>A rehearsal validates the whole file and reports eligible, invalid and duplicate rows with zero destination writes. On the sample: 12 rows, 8 eligible, 3 invalid, 1 duplicate.</p><p class="cost">One extra step for the operator, in exchange for never discovering a bad mapping halfway through a live run.</p></div><div class="dec"><h3>Rollback refuses rather than guesses</h3><p>Rollback checks every written record against the job's after-image before restoring its before-image. Any mismatch aborts the entire rollback, and only the latest writing job can be rolled back.</p><p class="cost">No unlimited undo stack. If someone changed the destination afterwards, a human has to reconcile using the exported report.</p></div><div class="dec"><h3>Replace, don't merge</h3><p>An existing contact is replaced with the mapped record; unmapped optional fields become empty. The policy is explicit and predictable.</p><p class="cost">It can blank fields a merge would keep. Real customers need their own identity and merge rules here.</p></div></div>
+</div></section><section><div class="wrap">
+<h2>Failure modes it handles</h2>
+<table class="tbl">
+<thead><tr><th>What goes wrong</th><th>What the operator does</th></tr></thead>
+<tbody>
+<tr><td>Server stops during a migration</td><td>Restart with the same database, open the job, resume from the next pending row</td></tr>
+<tr><td>Another migration is already active</td><td>Resume or roll back that job first; only one job can hold the active marker</td></tr>
+<tr><td>Bad source mapping</td><td>Create a new rehearsal with the corrected mapping; the old one never wrote anything</td></tr>
+<tr><td>Destination changed after migration</td><td>Rollback refuses to overwrite it; reconcile from the exported report</td></tr>
+<tr><td>A completed job is run again</td><td>Nothing happens: repeated execution is a no-op</td></tr>
+</tbody></table>
+</div></section><section><div class="wrap">
+<h2>Results</h2>
+<div class="figs"><div><b>1,000</b><span>contacts migrated in the benchmark, interrupted at 250 committed writes</span></div><div><b>0</b><span>duplicate destination emails after a fresh engine resumed (999 inserts, 1 update)</span></div><div><b>13</b><span>tests, including real process termination and rollback conflicts</span></div><div><b>3</b><span>Python versions in CI: 3.11, 3.12 and 3.13</span></div></div><div class="prose" style="margin-top:28px">
+<p>The benchmark also confirms that rolling back restores the initial contacts exactly.</p>
+</div>
+</div></section><section><div class="wrap">
+<h2>What I'd build next</h2>
+<ul class="list prose">
+<li>A real destination adapter with idempotency keys and a durable outbox</li>
+<li>Background workers with leases instead of in-request execution</li>
+<li>Authentication, tenant separation, secret management and encrypted backups</li>
+<li>Customer-specific identity rules in place of the simple email normaliser</li>
+</ul>
+</div></section><div class="wrap pager">
+  <a href="/projects/dockside"><small>Next case study</small><b>Dockside →</b></a>
+  <a href="/#projects"><small>Back to</small><b>All projects</b></a>
+</div>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Karthik Saraf · <a href="/">karthiksaraf.dev</a></div></footer>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG agent case study · Karthik Saraf</title>
+<meta name="description" content="A LangGraph RAG agent with citations and a hallucination guard, and the two bugs that taught it to refuse.">
+<meta property="og:title" content="RAG agent case study">
+<meta property="og:description" content="A LangGraph RAG agent with citations and a hallucination guard, and the two bugs that taught it to refuse.">
+<meta property="og:image" content="https://karthiksaraf.dev/og.png">
+<meta property="og:url" content="https://karthiksaraf.dev/projects/rag-agent">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthiksaraf.dev/projects/rag-agent">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page">
+<header class="nav on">
+  <div class="nav-in">
+    <a href="/" class="brand"><span class="avatar sm"><img src="/photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="/#projects">Projects</a>
+      <a href="/notes">Notes</a>
+      <a href="/#demos">Demos</a>
+      <a href="/#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="article">
+<div class="wrap art-hero">
+  <p class="kicker">Case study · Retrieval-augmented generation</p>
+  <h1>A RAG agent that would rather say “I don’t know”.</h1>
+  <p class="lede">An interview-prep assistant over deep learning papers and notes. The hard part was not generating answers; it was making the agent refuse to answer when the material doesn't support it.</p>
+  <div class="meta"><p><b>Role</b>Team of five. I was Corpus Architect and wrote 19 of the 21 commits</p><p><b>Stack</b>LangChain, LangGraph, ChromaDB, MiniLM embeddings, Streamlit</p><p><b>Code</b><a href="https://github.com/Karthik2920/rag-agent">github.com/Karthik2920/rag-agent</a></p><p><b>Live</b><a href="https://rag-agent-ccmufe7hlptmlcrvlsjin4.streamlit.app/">Streamlit app ›</a></p></div>
+</div><section><div class="wrap">
+<h2>The problem</h2>
+<div class="prose">
+<p>Students preparing for ML interviews wanted to chat with a library of landmark papers and concept notes covering ANN, CNN, RNN, LSTM, Seq2Seq, autoencoders, GANs, Boltzmann machines and SOMs. Every answer had to cite where it came from, and a question the corpus can't answer had to get an honest refusal, not a confident guess from the model's training data.</p>
+</div>
+</div></section><section><div class="wrap">
+<h2>How it works</h2>
+<ol class="flow"><li class=""><b>Upload</b><span>PDF and Markdown</span></li><li class=""><b>Chunk</b><span>512 characters, 50 overlap, topic metadata</span></li><li class=""><b>Deduplicate</b><span>SHA-256 of source + chunk text</span></li><li class=""><b>Embed + store</b><span>all-MiniLM-L6-v2 into ChromaDB, cosine</span></li></ol><ol class="flow"><li class=""><b>Rewrite query</b><span>turn “cnn?” into a searchable question</span></li><li class=""><b>Retrieve</b><span>top 5 chunks above a 0.55 similarity threshold</span></li><li class="hl"><b>Generate or refuse</b><span>structured answer with sources, or the guard message</span></li></ol><div class="prose">
+<p>The agent is a LangGraph state graph with three nodes. Generation returns a Pydantic <code>AgentResponse</code> (answer, sources, confidence, no-context flag), so the Streamlit UI always gets the same typed shape whether the agent answered or declined.</p>
+</div>
+</div></section><section><div class="wrap">
+<h2>What broke, and how we fixed it</h2>
+<ol class="story-steps">
+<li class="bad"><h3>Off-topic questions still got answers</h3><p>Asked “What is the capital of France?”, the agent answered. The similarity-threshold filter in the vector store had been commented out, so even weak matches were passed to the model as context.</p></li>
+<li><h3>Fix one: turn the threshold on and raise it</h3><p>Re-enabled the filter and raised the threshold from 0.3 to 0.55, so weakly related chunks are dropped before generation.</p></li>
+<li class="bad"><h3>Then refusals returned nothing</h3><p>When retrieval found no chunks, a conditional edge sent the graph straight to the end, so no response object was produced for the UI.</p></li>
+<li><h3>Fix two: always go through generation</h3><p>Every query now routes through the generation node, which itself returns the guard message, “The provided context does not contain enough information to answer this question”, with no sources shown.</p></li>
+</ol>
+</div></section><section><div class="wrap">
+<h2>Decisions and trade-offs</h2>
+<div class="cards"><div class="dec"><h3>512-character chunks with 50 overlap</h3><p>Small enough to hold one idea, so retrieval stays precise; the overlap keeps a sentence that straddles a boundary intact in at least one chunk.</p><p class="cost">More chunks to store and search, and some concepts still need two chunks to explain.</p></div><div class="dec"><h3>Deduplicate by content, not filename</h3><p>IDs are a SHA-256 of source plus chunk text, so re-uploading the same file is skipped even if it was renamed.</p><p class="cost">A lightly edited file is treated as new content and re-indexed.</p></div><div class="dec"><h3>Strict context-only answers</h3><p>The model is told to use only retrieved chunks. A transparent “I don't know” beats a fluent answer from training data.</p><p class="cost">Some questions the model could answer well get refused because the corpus doesn't cover them.</p></div><div class="dec"><h3>Local embeddings</h3><p>all-MiniLM-L6-v2 runs locally: fast, free and good at semantic similarity.</p><p class="cost">Weaker on exact keyword matches; hybrid BM25 plus semantic search would help.</p></div></div>
+</div></section><section><div class="wrap">
+<h2>QA results</h2>
+<table class="tbl">
+<thead><tr><th>Test</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>“What is backpropagation?”</td><td>Answered with source citations</td></tr>
+<tr><td>“What is the capital of France?”</td><td>Guard fired; no sources shown</td></tr>
+<tr><td>Re-ingest the same corpus</td><td>0 chunks added, 453 duplicates skipped</td></tr>
+<tr><td>“How do LSTMs improve on RNNs?”</td><td>Retrieved from both <code>lstm.pdf</code> and <code>rnn_intermediate.md</code></td></tr>
+<tr><td>Delete a document</td><td>Its chunks removed; corpus stats updated</td></tr>
+</tbody></table>
+</div></section><section><div class="wrap">
+<h2>What I'd build next</h2>
+<ul class="list prose">
+<li>Hybrid BM25 + semantic retrieval, then cross-encoder re-ranking</li>
+<li>Streaming responses token by token</li>
+<li>Conversation memory persisted beyond the in-memory checkpointer</li>
+<li>Topic and difficulty filters exposed in the chat UI (the backend already supports them)</li>
+</ul>
+</div></section><div class="wrap pager">
+  <a href="/projects/pharma-pipeline"><small>Next case study</small><b>Pharma sales pipeline →</b></a>
+  <a href="/#projects"><small>Back to</small><b>All projects</b></a>
+</div>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Karthik Saraf · <a href="/">karthiksaraf.dev</a></div></footer>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

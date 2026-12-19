@@ -7,19 +7,19 @@ const projects = [
   { name: 'RAG Pipeline', sub: 'Real-time ingestion and retrieval',
     text: 'Chunks PDFs and Markdown, tags source metadata, prevents duplicate indexing and stores embeddings in ChromaDB. Three LangGraph nodes retrieve, generate and evaluate answers with citations.',
     big: 'Answers scored out of 10, with hallucination safeguards',
-    tags: ['LangChain', 'LangGraph', 'ChromaDB', 'Streamlit'], bg: '#0b0b0f', art: 'rag', repo: 'rag-agent' },
+    tags: ['LangChain', 'LangGraph', 'ChromaDB', 'Streamlit'], bg: '#0b0b0f', art: 'rag', cs: 'rag-agent', repo: 'rag-agent' },
   { name: 'Pharma Sales Analytics', sub: 'Medallion data pipeline',
-    text: 'Three PySpark Glue jobs move sales data through Bronze, Silver and Gold layers on S3, into Snowflake tables and Databricks visuals of seasonal demand and drug rankings.',
-    big: '600K+ records across 8 drug categories',
-    tags: ['PySpark', 'AWS Glue', 'Snowflake', 'Databricks'], bg: '#f3ede4', art: 'pharma', repo: 'pharma-sales-pipeline' },
+    text: 'Three PySpark Glue jobs move a Kaggle pharmacy sales dataset through Bronze, Silver and Gold layers on S3, into Snowflake tables and Databricks views of seasonal demand and drug rankings.',
+    big: '6 years of daily sales across 8 drug categories',
+    tags: ['PySpark', 'AWS Glue', 'Snowflake', 'Databricks'], bg: '#f3ede4', art: 'pharma', cs: 'pharma-pipeline', repo: 'pharma-sales-pipeline' },
   { name: 'Cutover', sub: 'Recoverable CRM migration',
     text: 'Configurable CSV field mapping with validation rehearsals, SQLite transactional checkpoints, idempotent resume and conflict-aware rollback.',
     big: '1,000 contacts recovered, zero duplicates',
-    tags: ['Python', 'SQLite', 'GitHub Actions'], bg: '#e6f0fd', art: 'cutover', repo: 'cutover', demo: 'cut' },
+    tags: ['Python', 'SQLite', 'GitHub Actions'], bg: '#e6f0fd', art: 'cutover', cs: 'cutover', repo: 'cutover', demo: 'cut' },
   { name: 'Dockside', sub: 'Supply disruption recovery planner',
     text: 'Joins inventory, shipments, orders and bills of materials to trace shortages, then compares 81 recovery strategies with exportable decision reports.',
     big: 'Modelled cost cut from $1,700 to $850',
-    tags: ['Python', 'HTTP APIs', 'Scenario modelling'], bg: '#e9f5ee', art: 'dock', repo: 'dockside', demo: 'dock' }
+    tags: ['Python', 'HTTP APIs', 'Scenario modelling'], bg: '#e9f5ee', art: 'dock', cs: 'dockside', repo: 'dockside', demo: 'dock' }
 ];
 
 const art = {
@@ -58,6 +58,7 @@ rail.innerHTML = projects.map(p => `
       <p>${p.text}</p>
       <p class="big">${p.big}</p>
       <div class="card-links">
+        <a class="link try" href="/projects/${p.cs}">Case study ›</a>
         ${p.demo ? `<a class="link try" href="#demos" data-tab="${p.demo}">Live demo ›</a>` : ''}
         <a class="link try" href="https://github.com/Karthik2920/${p.repo}" target="_blank" rel="noopener">Code ›</a>
       </div>
@@ -185,7 +186,14 @@ const cmds = [
   { t: 'Try the Cutover demo', k: 'Demo', run: demo('cut') },
   { t: 'Try the Dockside demo', k: 'Demo', run: demo('dock') },
   { t: 'Skills and education', k: 'Section', run: go('#skills') },
+  { t: 'Notes: technical write-ups', k: 'Page', run: () => { location.href = '/notes'; } },
+  { t: 'Case study: Cutover', k: 'Page', run: () => { location.href = '/projects/cutover'; } },
+  { t: 'Case study: Dockside', k: 'Page', run: () => { location.href = '/projects/dockside'; } },
+  { t: 'Case study: RAG agent', k: 'Page', run: () => { location.href = '/projects/rag-agent'; } },
+  { t: 'Case study: Pharma pipeline', k: 'Page', run: () => { location.href = '/projects/pharma-pipeline'; } },
+  { t: 'Try the Eligibility demo', k: 'Demo', run: demo('elig') },
   { t: 'Contact', k: 'Section', run: go('#contact') },
+  { t: 'Ask about my work (chat)', k: 'Action', run: () => $('askOpen').click() },
   { t: 'Copy email address', k: 'Action', run: copyEmail },
   { t: 'View résumé', k: 'PDF', run: () => openResume() },
   { t: 'LinkedIn', k: 'Link', run: openLink($('lnLinkedIn').href) },
@@ -267,6 +275,59 @@ rvDl.addEventListener('click', async e => {
 });
 rvw.addEventListener('click', e => { if (e.target === rvw || e.target === rvPages) closeResume(); });
 addEventListener('keydown', e => { if (!rvw.hidden && e.key === 'Escape') closeResume(); });
+
+/* ---------- "Ask about my work" chat (POST /api/chat) ---------- */
+const ask = $('ask'), askLog = $('askLog'), askQ = $('askQ'), askSend = $('askSend');
+const chat = [];
+let asking = false;
+const escHTML = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const addMsg = (cls, html) => {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls; d.innerHTML = html;
+  askLog.append(d); askLog.scrollTop = askLog.scrollHeight;
+  return d;
+};
+const renderAnswer = (text, sources) => {
+  const byId = Object.fromEntries(sources.map(s => [s.id, s]));
+  const order = sources.map(s => s.id);
+  let html = escHTML(text)
+    .replace(/\[([a-z]+)\]/g, (m, id) => byId[id] ? `<a class="cite" href="${byId[id].url}" title="${escHTML(byId[id].title)}">${order.indexOf(id) + 1}</a>` : '')
+    .split('\n').map(l => l.trim()).filter(Boolean)
+    .map(l => l.startsWith('- ') ? `<li>${l.slice(2)}</li>` : `<p>${l}</p>`).join('')
+    .replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
+  if (sources.length) html += `<div class="srcs">${sources.map((s, i) => `<a href="${s.url}"><span>${i + 1}</span>${escHTML(s.title)}</a>`).join('')}</div>`;
+  return html;
+};
+const sendQ = async q => {
+  q = q.trim().slice(0, 500);
+  if (!q || asking) return;
+  $('askSugs')?.remove();
+  asking = true; askSend.disabled = true; askQ.value = '';
+  addMsg('me', escHTML(q));
+  chat.push({ role: 'user', content: q });
+  const wait = addMsg('bot typing', '<i></i><i></i><i></i>');
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: chat.slice(-6) }) });
+    const data = await r.json().catch(() => ({}));
+    wait.remove();
+    if (!r.ok || !data.answer) {
+      chat.pop();
+      addMsg('bot err', escHTML(data.error || 'The assistant is only available on karthiksaraf.dev.'));
+    } else {
+      chat.push({ role: 'assistant', content: data.answer });
+      addMsg('bot', renderAnswer(data.answer, data.sources || []));
+    }
+  } catch {
+    wait.remove(); chat.pop();
+    addMsg('bot err', 'The assistant is only available on karthiksaraf.dev.');
+  }
+  asking = false; askSend.disabled = false; askQ.focus();
+};
+$('askOpen').addEventListener('click', () => { ask.hidden = false; $('askOpen').hidden = true; askQ.focus(); });
+$('askClose').addEventListener('click', () => { ask.hidden = true; $('askOpen').hidden = false; $('askOpen').focus(); });
+addEventListener('keydown', e => { if (!ask.hidden && e.key === 'Escape' && rvw.hidden && pal.hidden) $('askClose').click(); });
+$('askForm').addEventListener('submit', e => { e.preventDefault(); sendQ(askQ.value); });
+askLog.addEventListener('click', e => { const b = e.target.closest('.sugs button'); if (b) sendQ(b.textContent); });
 
 /* ---------- hero flow canvas ---------- */
 const cv = $('flow'), ctx = cv.getContext('2d');

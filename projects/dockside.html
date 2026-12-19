@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dockside case study · Karthik Saraf</title>
+<meta name="description" content="How Dockside turns a supplier delay into a recovery decision by evaluating 81 plans under a budget.">
+<meta property="og:title" content="Dockside case study">
+<meta property="og:description" content="How Dockside turns a supplier delay into a recovery decision by evaluating 81 plans under a budget.">
+<meta property="og:image" content="https://karthiksaraf.dev/og.png">
+<meta property="og:url" content="https://karthiksaraf.dev/projects/dockside">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthiksaraf.dev/projects/dockside">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page">
+<header class="nav on">
+  <div class="nav-in">
+    <a href="/" class="brand"><span class="avatar sm"><img src="/photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="/#projects">Projects</a>
+      <a href="/notes">Notes</a>
+      <a href="/#demos">Demos</a>
+      <a href="/#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="article">
+<div class="wrap art-hero">
+  <p class="kicker">Case study · Decision support</p>
+  <h1>Dockside: when a supplier slips, keep the promises that matter.</h1>
+  <p class="lede">A five-day shipment delay is not the problem. The problem is knowing which customer orders it breaks, and whether expediting, switching supplier or just waiting is the cheapest way out.</p>
+  <div class="meta"><p><b>Role</b>Solo: data model, planner, API, UI, tests</p><p><b>Stack</b>Python 3.11+, buildless JS, GitHub Actions</p><p><b>Code</b><a href="https://github.com/Karthik2920/dockside">github.com/Karthik2920/dockside</a></p><p><b>Try it</b><a href="/#demos">Live planner ›</a></p></div>
+</div><section><div class="wrap">
+<h2>The problem</h2>
+<div class="prose">
+<p>Northstar, a fictional manufacturer, builds Sensor Hubs and Drive Kits. Its electronics supplier reports that shipment <code>SHP-101</code> of control modules will arrive five days late. Four customer orders, each with its own due day and daily late penalty, compete for those modules.</p>
+<p>The planner has to answer: which orders are now late, and what is the cheapest recovery within a fixed budget?</p>
+</div>
+</div></section><section><div class="wrap">
+<h2>How it works</h2>
+<ol class="flow"><li class=""><b>Four CSVs</b><span>inventory, shipments, orders, bill of materials</span></li><li class=""><b>Material lots</b><span>on-hand stock plus each receipt's effective day</span></li><li class=""><b>Due-date allocation</b><span>earliest lots reserved for the earliest orders</span></li><li class="hl"><b>Every plan</b><span>3 actions × 4 shipments = 81 combinations</span></li><li class=""><b>Rank + frontier</b><span>within budget, cheapest total first</span></li><li class=""><b>Evidence</b><span>which lot fed which order, and when</span></li></ol><div class="prose">
+<p>For each shipment the engine tries <b>wait</b> (original day plus the delay), <b>expedite</b> (pull it forward for a fee) or <b>alternate supplier</b> (replace the receipt on the alternate day for a fee, without inventing extra stock). It simulates every combination, drops anything over budget and ranks the rest by shortages, then total cost, then late order-days, then spend.</p>
+</div>
+</div></section><section><div class="wrap">
+<h2>Results on the sample scenario</h2>
+<table class="tbl">
+<thead><tr><th>Plan</th><th class="n">Recovery spend</th><th class="n">Late orders</th><th class="n">Late penalties</th><th class="n">Total</th></tr></thead>
+<tbody>
+<tr><td>No action</td><td class="n">$0</td><td class="n">2</td><td class="n">$1,700</td><td class="n">$1,700</td></tr>
+<tr class="hl"><td>Recommended: expedite SHP-101</td><td class="n">$450</td><td class="n">1</td><td class="n">$400</td><td class="n">$850</td></tr>
+<tr><td>Every order on time</td><td class="n">$950</td><td class="n">0</td><td class="n">$0</td><td class="n">$950</td></tr>
+</tbody></table>
+<div class="callout"><b>Why not the all-on-time plan?</b>Paying $950 to make every order on time costs $100 more than accepting one order a day late. The planner shows both on a trade-off frontier so a person can choose service over cost when a customer relationship is worth it.</div>
+<div class="prose"><p>These are simulation results on synthetic data, not claimed business savings. The repository's benchmark reproduces them exactly.</p></div>
+</div></section><section><div class="wrap">
+<h2>Decisions and trade-offs</h2>
+<div class="cards"><div class="dec"><h3>Exhaustive search, not an optimiser</h3><p>With four shipments there are only 81 plans, so trying all of them gives an exact, explainable answer with no solver dependency.</p><p class="cost">It grows as 3ⁿ: ten shipments would mean 59,049 plans. A real deployment needs a mixed-integer or constraint optimiser.</p></div><div class="dec"><h3>Shortages rank first, with no invented price</h3><p>A plan that leaves an order unbuildable always ranks below one that doesn't. The engine never assigns a made-up dollar penalty to an impossible schedule.</p><p class="cost">Two shortage plans are compared only on cost, which may not reflect which customer matters more.</p></div><div class="dec"><h3>Show the frontier, not one answer</h3><p>Alongside the recommendation, the planner keeps every plan where spending less means accepting more lateness.</p><p class="cost">More for the user to read, but the decision stays with the person who owns the customer relationship.</p></div><div class="dec"><h3>Deterministic parsing, not AI</h3><p>Supplier messages like <code>SHP-101 delayed by 5 days</code> are parsed by strict patterns that return the evidence phrase, and a person must confirm before the plan is recomputed.</p><p class="cost">It rejects anything ambiguous: negation, several shipments, probabilistic dates. An LLM version would need a labelled evaluation set and the same human review step.</p></div></div>
+</div></section><section><div class="wrap">
+<h2>Verified, and honest about limits</h2>
+<div class="figs"><div><b>81</b><span>plans evaluated per run</span></div><div><b>12</b><span>tests, including material conservation across all 81 plans</span></div><div><b>$850</b><span>best total versus $1,700 for doing nothing</span></div></div><ul class="list prose" style="margin-top:28px">
+<li>Whole-day timing and unlimited production capacity; no machine, labour or transport constraints</li>
+<li>Recovery options are always available at fixed costs and quantities</li>
+<li>Material is reserved by due date, which can hold stock for an order that turns out to be unbuildable</li>
+<li>No uncertainty model, partial shipments or customer priorities</li>
+</ul>
+</div></section><div class="wrap pager">
+  <a href="/projects/rag-agent"><small>Next case study</small><b>RAG interview-prep agent →</b></a>
+  <a href="/#projects"><small>Back to</small><b>All projects</b></a>
+</div>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Karthik Saraf · <a href="/">karthiksaraf.dev</a></div></footer>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharma sales pipeline case study · Karthik Saraf</title>
+<meta name="description" content="A Bronze, Silver and Gold pipeline on AWS Glue, Snowflake and Databricks for six years of pharmacy sales.">
+<meta property="og:title" content="Pharma sales pipeline case study">
+<meta property="og:description" content="A Bronze, Silver and Gold pipeline on AWS Glue, Snowflake and Databricks for six years of pharmacy sales.">
+<meta property="og:image" content="https://karthiksaraf.dev/og.png">
+<meta property="og:url" content="https://karthiksaraf.dev/projects/pharma-pipeline">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthiksaraf.dev/projects/pharma-pipeline">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page">
+<header class="nav on">
+  <div class="nav-in">
+    <a href="/" class="brand"><span class="avatar sm"><img src="/photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="/#projects">Projects</a>
+      <a href="/notes">Notes</a>
+      <a href="/#demos">Demos</a>
+      <a href="/#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="article">
+<div class="wrap art-hero">
+  <p class="kicker">Case study · Data engineering</p>
+  <h1>A medallion pipeline from raw CSV to answers.</h1>
+  <p class="lede">Six years of pharmacy sales, moved through Bronze, Silver and Gold layers on AWS, loaded into Snowflake and turned into the questions a sales team actually asks: what sells, when, and on which days.</p>
+  <div class="meta"><p><b>Role</b>Solo</p><p><b>Stack</b>AWS S3, AWS Glue (PySpark), Snowflake, Databricks</p><p><b>Data</b><a href="https://www.kaggle.com/datasets/milanzdravkovic/pharma-sales-data">Kaggle pharma sales, 2014–2019</a></p><p><b>Code</b><a href="https://github.com/Karthik2920/pharma-sales-pipeline">github.com/Karthik2920/pharma-sales-pipeline</a></p></div>
+</div><section><div class="wrap">
+<h2>The problem</h2>
+<div class="prose">
+<p>The source is a public dataset of pharmacy sales from 2014 to 2019, built from about 600,000 transactions and published as daily totals for eight drug categories (ATC codes such as <code>M01AB</code>, <code>N02BE</code> and <code>R03</code>). The goal was a pipeline shaped like production: raw data kept intact, cleaning in one place, and business tables designed around specific questions.</p>
+</div>
+</div></section><section><div class="wrap">
+<h2>How it works</h2>
+<ol class="flow"><li class=""><b>S3 raw</b><span>salesdaily.csv as delivered</span></li><li class=""><b>Bronze job</b><span>adds ingestion time and source file; Parquet</span></li><li class=""><b>Silver job</b><span>typed, deduplicated, quality-filtered</span></li><li class="hl"><b>Gold job</b><span>three aggregate tables</span></li><li class=""><b>Snowflake</b><span>DDL + COPY INTO</span></li><li class=""><b>Databricks</b><span>four analyses</span></li></ol><table class="tbl">
+<thead><tr><th>Gold table</th><th>Answers</th></tr></thead>
+<tbody>
+<tr><td><code>monthly_drug_sales</code></td><td>Total and average units per drug per month, for seasonality and year-over-year growth</td></tr>
+<tr><td><code>top_drugs</code></td><td>Which categories sell most overall</td></tr>
+<tr><td><code>weekday_sales</code></td><td>Average sales per drug by day of week, for staffing and stocking</td></tr>
+</tbody></table>
+</div></section><section><div class="wrap">
+<h2>Decisions and trade-offs</h2>
+<div class="cards"><div class="dec"><h3>Keep lineage from the first layer</h3><p>Bronze adds <code>ingestion_timestamp</code> and <code>source_file</code> before anything else touches the data, so every downstream row can be traced to a load.</p><p class="cost">Slightly wider Bronze tables; Silver drops the columns once their job is done.</p></div><div class="dec"><h3>All cleaning rules live in Silver</h3><p>Dates are parsed, all eight drug columns are cast to doubles and rounded, rows with no date or with every drug at zero are dropped, and duplicates are removed, all in one job.</p><p class="cost">One job to reason about, but a single bad rule affects every Gold table.</p></div><div class="dec"><h3>Gold tables shaped around questions</h3><p>Instead of one wide table, Gold is three small aggregates that each answer a business question directly in Snowflake.</p><p class="cost">New questions mean new Gold tables rather than ad-hoc queries on Silver.</p></div><div class="dec"><h3>Parquet between every layer</h3><p>Columnar, typed and compressed, so each Glue job reads only what it needs.</p><p class="cost">Not human-readable without tooling; raw CSV stays in S3 for that.</p></div></div>
+</div></section><section><div class="wrap">
+<h2>Honest limits, and what I'd add</h2>
+<ul class="list prose">
+<li>Every job overwrites its layer on each run. Next: partitioned, incremental loads.</li>
+<li>Jobs run manually in order. Next: a Glue workflow or Step Functions so Silver waits for Bronze.</li>
+<li>Quality rules are code, not tests. Next: data-quality checks with alerts on failure.</li>
+<li>Gold tables are rebuilt in Spark. Next: dbt models in Snowflake, with tests and documentation.</li>
+</ul>
+</div></section><div class="wrap pager">
+  <a href="/projects/cutover"><small>Next case study</small><b>Cutover →</b></a>
+  <a href="/#projects"><small>Back to</small><b>All projects</b></a>
+</div>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Karthik Saraf · <a href="/">karthiksaraf.dev</a></div></footer>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
