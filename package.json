@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "description": "Static portfolio for karthiksaraf.dev plus one Vercel function (/api/chat).",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.23.0"
+    "@google/genai": "^3.12.0"
   }
 }

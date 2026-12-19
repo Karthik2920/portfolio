@@ -1,23 +1,24 @@
 // POST /api/chat — "Ask about my work" assistant for karthiksaraf.dev.
 // Answers only from api/_corpus.js, with [id] citations the page turns into links.
-import Anthropic from "@anthropic-ai/sdk";
+// Model: Google Gemini via @google/genai. Key: GEMINI_API_KEY (Vercel environment).
+import { GoogleGenAI, ApiError } from "@google/genai";
 import { SOURCES, SYSTEM_PROMPT } from "./_corpus.js";
 
-const client = new Anthropic(); // reads ANTHROPIC_API_KEY from the Vercel environment
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash-lite";
 
 const ALLOWED_ORIGINS = new Set([
   "https://karthiksaraf.dev",
   "https://www.karthiksaraf.dev",
   "http://localhost:3000",
 ]);
-const MAX_QUESTION = 500;   // characters per user message
-const MAX_TURNS = 6;        // most recent messages sent to the model
-const PER_MINUTE = 6;       // per visitor
-const PER_DAY = 40;         // per visitor
+const MAX_QUESTION = 500;     // characters per user message
+const MAX_TURNS = 6;          // most recent messages sent to the model
+const PER_MINUTE = 6;         // per visitor
+const PER_DAY = 40;           // per visitor
 const INSTANCE_PER_DAY = 400; // per running instance, across all visitors
 
 // Best-effort limits held in memory: each warm instance keeps its own counts.
-// The hard backstop is the monthly spend limit set on the Anthropic Console.
+// Gemini's own free-tier quota is the hard ceiling on top of these.
 const hits = new Map();
 let day = new Date().toISOString().slice(0, 10);
 let instanceCount = 0;
@@ -42,11 +43,13 @@ function cleanMessages(raw) {
     role: m && m.role === "assistant" ? "assistant" : "user",
     content: String((m && m.content) || "").slice(0, m && m.role === "assistant" ? 2000 : MAX_QUESTION).trim(),
   })).filter((m) => m.content);
-  // The API expects the conversation to start with the user and end with the user.
+  // The conversation must start and end with the visitor.
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return null;
   return msgs;
 }
+
+const UNAVAILABLE = "The assistant isn't available right now. You can email Karthik at karthik@myjobsmail.com.";
 
 export default async function handler(req, res) {
   const origin = req.headers.origin || "";
@@ -63,39 +66,43 @@ export default async function handler(req, res) {
   const messages = cleanMessages(req.body && req.body.messages);
   if (!messages) return res.status(400).json({ error: "Send a question." });
 
+  if (!process.env.GEMINI_API_KEY) {
+    console.error("GEMINI_API_KEY is not set");
+    return res.status(503).json({ error: UNAVAILABLE });
+  }
+
   try {
-    const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 2000,
-      output_config: { effort: "low" },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-      messages,
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+      config: {
+        systemInstruction: SYSTEM_PROMPT,
+        temperature: 0.2,
+        maxOutputTokens: 2048,
+      },
     });
 
-    if (response.stop_reason === "refusal") {
+    const finish = response.candidates && response.candidates[0] && response.candidates[0].finishReason;
+    if (finish === "SAFETY" || finish === "RECITATION" || (response.promptFeedback && response.promptFeedback.blockReason)) {
       return res.status(200).json({ answer: "I can't help with that one. I can answer questions about Karthik's work, projects and experience.", sources: [] });
     }
-    let answer = response.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    let answer = (response.text || "").trim();
     if (!answer) answer = "I don't have an answer for that. You can email Karthik at karthik@myjobsmail.com.";
-    if (response.stop_reason === "max_tokens") answer += " …";
+    if (finish === "MAX_TOKENS") answer += " …";
 
     const cited = [...new Set([...answer.matchAll(/\[([a-z]+)\]/g)].map((m) => m[1]))];
     const sources = SOURCES.filter((s) => cited.includes(s.id)).map(({ id, title, url }) => ({ id, title, url }));
     return res.status(200).json({ answer, sources });
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) {
-      return res.status(503).json({ error: "The assistant is busy right now. Try again shortly." });
-    } else if (error instanceof Anthropic.AuthenticationError) {
-      console.error("Anthropic authentication failed: check ANTHROPIC_API_KEY");
-      return res.status(503).json({ error: "The assistant isn't available right now." });
-    } else if (error instanceof Anthropic.APIError) {
-      console.error(`Anthropic API error ${error.status}:`, error.message);
-      return res.status(503).json({ error: "The assistant isn't available right now." });
+    if (error instanceof ApiError) {
+      console.error(`Gemini API error ${error.status} (model ${MODEL}):`, error.message);
+      if (error.status === 429) {
+        return res.status(503).json({ error: "The assistant has used up its free capacity for now. Try again later, or email Karthik at karthik@myjobsmail.com." });
+      }
+      return res.status(503).json({ error: UNAVAILABLE });
     }
-    // Most often a missing ANTHROPIC_API_KEY (the SDK throws before any request is sent).
     console.error("Unexpected error:", error);
-    return res.status(503).json({ error: "The assistant isn't available right now." });
+    return res.status(503).json({ error: UNAVAILABLE });
   }
 }
