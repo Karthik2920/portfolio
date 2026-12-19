@@ -109,7 +109,8 @@ export default async function handler(req, res) {
     if (!answer) answer = "I don't have an answer for that. You can email Karthik at karthik@myjobsmail.com.";
     if (finish === "MAX_TOKENS") answer += " …";
 
-    const cited = [...new Set([...answer.matchAll(/\[([a-z]+)\]/g)].map((m) => m[1]))];
+    const ids = new Set(SOURCES.map((s) => s.id));
+    const cited = [...new Set([...answer.matchAll(/\[([a-z, ]+)\]/g)].flatMap((m) => m[1].split(/\s*,\s*/)).filter((id) => ids.has(id)))];
     const sources = SOURCES.filter((s) => cited.includes(s.id)).map(({ id, title, url }) => ({ id, title, url }));
     return res.status(200).json({ answer, sources });
   } catch (error) {

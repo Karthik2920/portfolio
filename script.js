@@ -291,7 +291,7 @@ const renderAnswer = (text, sources) => {
   const byId = Object.fromEntries(sources.map(s => [s.id, s]));
   const order = sources.map(s => s.id);
   let html = escHTML(text)
-    .replace(/\[([a-z]+)\]/g, (m, id) => byId[id] ? `<a class="cite" href="${byId[id].url}" title="${escHTML(byId[id].title)}">${order.indexOf(id) + 1}</a>` : '')
+    .replace(/\[([a-z, ]+)\]/g, (m, list) => list.split(/\s*,\s*/).map(id => byId[id] ? `<a class="cite" href="${byId[id].url}" title="${escHTML(byId[id].title)}">${order.indexOf(id) + 1}</a>` : '').join(''))
     .split('\n').map(l => l.trim()).filter(Boolean)
     .map(l => l.startsWith('- ') ? `<li>${l.slice(2)}</li>` : `<p>${l}</p>`).join('')
     .replace(/(<li>.*?<\/li>)+/g, m => `<ul>${m}</ul>`);
