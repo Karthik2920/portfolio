@@ -139,7 +139,7 @@
       <div class="steps" id="steps">
         <div class="step rv"><h3>Discover</h3><p>Sit with the people doing the work. Map their records, edge cases and exception paths before writing code.</p><span>Requirements · data mapping</span></div>
         <div class="step rv"><h3>Specify</h3><p>Turn it into an integration spec: field mappings, failure modes, retry rules and what success looks like.</p><span>Specs · schemas · SQL checks</span></div>
-        <div class="step rv"><h3>Build</h3><p>Ship small services and the screens people need, with validation around every mapping.</p><span>Python · FastAPI · React</span></div>
+        <div class="step rv"><h3>Build</h3><p>Ship small services and the screens people need. A retryable error, an insurer rejection and a record that needs clarification never share a label.</p><span>Python · FastAPI · React</span></div>
         <div class="step rv"><h3>Roll out</h3><p>Deploy, watch the logs, chase intermittent failures and refine alongside the customer’s team.</p><span>Docker · logs · traces</span></div>
       </div>
     </div>
@@ -194,7 +194,7 @@
         <div class="demo-head">
           <div>
             <h3>Fourteen insurance checks. Only the real problems reach a person.</h3>
-            <p>A clinic's patient records are checked against the insurer's eligibility responses. Formatting noise is fixed automatically by validated field mappings, timeouts go to a retry queue, and only genuine mismatches land in the review queue, with the differing fields highlighted.</p>
+            <p>A clinic's patient records are checked against the insurer's eligibility responses. Formatting noise is fixed automatically by validated field mappings and timeouts go to a retry queue. What reaches a person is labelled by kind: an insurer rejection, a record that needs clarification, or an integration error, with the differing fields highlighted.</p>
           </div>
         </div>
         <div class="meters">

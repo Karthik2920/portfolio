@@ -192,15 +192,15 @@ const CASES = [
   { c: rec('Maria Lopez', '1984-06-02', 'AET88213409', 'Aetna'), p: rec('MARIA LOPEZ', '1984-06-02', 'AET88213409', 'Aetna'), out: 'ok' },
   { c: rec("James O'Neil", '1979-11-23', 'UHC00391827', 'UnitedHealthcare'), p: rec('JAMES ONEIL', '1979-11-23', 'UHC00391827', 'UnitedHealthcare'), out: 'auto', fix: { name: 'Case and punctuation normalised' } },
   { c: rec('Priya Raman', '1992-01-30', 'W123-456-789', 'Cigna'), p: rec('PRIYA RAMAN', '1992-01-30', 'W123456789', 'Cigna'), out: 'auto', fix: { member: 'Separators stripped' } },
-  { c: rec('Daniel Kim', '1988-03-14', 'BCB77120934', 'Blue Cross Blue Shield'), p: rec('DANIEL KIM', '1988-04-13', 'BCB77120934', 'Blue Cross Blue Shield'), out: 'review', why: 'Date of birth differs: possible day and month swap', bad: ['dob'] },
-  { c: rec('Aisha Bello', '1995-08-19', 'HUM50028871', 'Humana'), p: rec('AISHA BELLO', '1995-08-19', 'HUM50028871', 'Humana', 'Ended 2026-10-31'), out: 'review', why: 'Coverage ended before the visit', bad: ['coverage'] },
+  { c: rec('Daniel Kim', '1988-03-14', 'BCB77120934', 'Blue Cross Blue Shield'), p: rec('DANIEL KIM', '1988-04-13', 'BCB77120934', 'Blue Cross Blue Shield'), out: 'review', cat: 'Needs clarification', why: 'Date of birth differs: possible day and month swap', bad: ['dob'] },
+  { c: rec('Aisha Bello', '1995-08-19', 'HUM50028871', 'Humana'), p: rec('AISHA BELLO', '1995-08-19', 'HUM50028871', 'Humana', 'Ended 2026-10-31'), out: 'review', cat: 'Insurer rejection', why: 'Coverage ended before the visit', bad: ['coverage'] },
   { c: rec('Tom Becker', '1969-02-11', 'AET66310298', 'Aetna'), p: null, out: 'retry', then: { p: rec('TOM BECKER', '1969-02-11', 'AET66310298', 'Aetna'), out: 'ok' } },
   { c: rec('Grace Chen', '2001-12-05', 'CIG40918273', 'Cigna'), p: rec('GRACE CHEN', '2001-12-05', 'CIG40918273', 'Cigna'), out: 'ok' },
   { c: rec('Luis Ortega', '1976-07-27', '00482913', 'Humana'), p: rec('LUIS ORTEGA', '1976-07-27', '482913', 'Humana'), out: 'auto', fix: { member: 'Leading zeros normalised' } },
-  { c: rec('Hannah Wright-Lee', '1990-09-09', 'UHC11820476', 'UnitedHealthcare'), p: rec('HANNAH WRIGHT', '1990-09-09', 'UHC11820476', 'UnitedHealthcare'), out: 'review', why: 'Last name differs beyond formatting', bad: ['name'] },
+  { c: rec('Hannah Wright-Lee', '1990-09-09', 'UHC11820476', 'UnitedHealthcare'), p: rec('HANNAH WRIGHT', '1990-09-09', 'UHC11820476', 'UnitedHealthcare'), out: 'review', cat: 'Needs clarification', why: 'Last name differs beyond formatting', bad: ['name'] },
   { c: rec('Omar Haddad', '1983-05-21', 'BCB20937718', 'Blue Cross Blue Shield'), p: rec('OMAR HADDAD', '1983-05-21', 'BCB20937718', 'Blue Cross Blue Shield'), out: 'ok' },
-  { c: rec('Ella Novak', '1998-10-02', 'AET30071264', 'Aetna'), p: null, out: 'retry', then: { p: null, out: 'review', why: 'Insurer unavailable after 2 attempts' } },
-  { c: rec('Sam Patel', '1972-04-16', 'CIG77031952', 'Cigna'), p: rec('No match', '—', '—', 'Cigna', '—'), out: 'review', why: 'Member not found at this insurer', bad: ['name', 'dob', 'member', 'coverage'] },
+  { c: rec('Ella Novak', '1998-10-02', 'AET30071264', 'Aetna'), p: null, out: 'retry', then: { p: null, out: 'review', cat: 'Integration error', why: 'Insurer unavailable after 2 attempts' } },
+  { c: rec('Sam Patel', '1972-04-16', 'CIG77031952', 'Cigna'), p: rec('No match', '—', '—', 'Cigna', '—'), out: 'review', cat: 'Insurer rejection', why: 'Member not found at this insurer', bad: ['name', 'dob', 'member', 'coverage'] },
   { c: rec('Nina Rossi', '03/07/1990', 'UHC55219038', 'UnitedHealthcare'), p: rec('NINA ROSSI', '1990-03-07', 'UHC55219038', 'UnitedHealthcare'), out: 'auto', fix: { dob: 'Date format converted' } },
   { c: rec('Ben Carter', '1965-12-30', 'HUM90314427', 'Humana'), p: rec('BEN CARTER', '1965-12-30', 'HUM90314427', 'Humana'), out: 'ok' }
 ];
@@ -231,7 +231,7 @@ const eRender = () => {
     }
     return `<li class="s-${st.s}"><button type="button" class="erow" data-i="${i}" aria-expanded="${open}" ${st.p === undefined ? 'disabled' : ''}>
       <span class="who"><b>${esc(cs.c.name)}</b><small>${esc(cs.c.payer)}</small></span>
-      <span class="why">${esc(reason)}</span>
+      <span class="why">${st.cat ? `<b class="cat">${esc(st.cat)}</b>` : ''}${esc(reason)}</span>
       <span class="chip-s">${ST_LABEL[st.s]}</span></button>${detail}</li>`;
   }).join('') || '<li class="empty">Nothing in this view yet.</li>';
 };
@@ -247,11 +247,11 @@ const eStep = (queue, resolve) => {
 };
 $('eRun').addEventListener('click', () => {
   E.st = CASES.map(() => ({ s: 'wait' })); E.open = -1;
-  eStep(CASES.map((_, i) => i), i => { const cs = CASES[i]; E.st[i] = { s: cs.out, p: cs.p, why: cs.why, bad: cs.bad }; });
+  eStep(CASES.map((_, i) => i), i => { const cs = CASES[i]; E.st[i] = { s: cs.out, p: cs.p, why: cs.why, cat: cs.cat, bad: cs.bad }; });
 });
 $('eRetryBtn').addEventListener('click', () => {
   const q = E.st.map((x, i) => x && x.s === 'retry' ? i : -1).filter(i => i >= 0);
-  eStep(q, i => { const t = CASES[i].then; E.st[i] = { s: t.out, p: t.p, why: t.why, bad: t.bad }; });
+  eStep(q, i => { const t = CASES[i].then; E.st[i] = { s: t.out, p: t.p, why: t.why, cat: t.cat, bad: t.bad }; });
 });
 $('eReset').addEventListener('click', () => { clearInterval(E.timer); E.timer = 0; E.st = []; E.open = -1; eRender(); });
 $('eList').addEventListener('click', e => {

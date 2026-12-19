@@ -59,10 +59,11 @@
 <tr><td>Bad source mapping</td><td>Create a new rehearsal with the corrected mapping; the old one never wrote anything</td></tr>
 <tr><td>Destination changed after migration</td><td>Rollback refuses to overwrite it; reconcile from the exported report</td></tr>
 <tr><td>A completed job is run again</td><td>Nothing happens: repeated execution is a no-op</td></tr>
+<tr><td>The process is killed outright, mid-write</td><td>Tested: a 3,000-contact migration runs in a separate process that is killed once rows are committing; a fresh engine finishes with exactly 3,000 inserted</td></tr>
 </tbody></table>
 </div></section><section><div class="wrap">
 <h2>Results</h2>
-<div class="figs"><div><b>1,000</b><span>contacts migrated in the benchmark, interrupted at 250 committed writes</span></div><div><b>0</b><span>duplicate destination emails after a fresh engine resumed (999 inserts, 1 update)</span></div><div><b>13</b><span>tests, including real process termination and rollback conflicts</span></div><div><b>3</b><span>Python versions in CI: 3.11, 3.12 and 3.13</span></div></div><div class="prose" style="margin-top:28px">
+<div class="figs"><div><b>1,000</b><span>contacts migrated in the benchmark, interrupted at 250 committed writes</span></div><div><b>0</b><span>duplicate destination emails after a fresh engine resumed (999 inserts, 1 update)</span></div><div><b>3,000</b><span>contacts in a test that kills the writer process mid-run, then completes with none duplicated</span></div><div><b>13</b><span>tests, including real process termination and rollback conflicts</span></div><div><b>3</b><span>Python versions in CI: 3.11, 3.12 and 3.13</span></div></div><div class="prose" style="margin-top:28px">
 <p>The benchmark also confirms that rolling back restores the initial contacts exactly.</p>
 </div>
 </div></section><section><div class="wrap">
