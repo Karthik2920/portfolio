@@ -4,7 +4,25 @@
 import { GoogleGenAI, ApiError } from "@google/genai";
 import { SOURCES, SYSTEM_PROMPT } from "./_corpus.js";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash-lite";
+// Model: GEMINI_MODEL if set; otherwise the newest stable Flash-Lite (then Flash) this key
+// can use, discovered once per instance. Flash-Lite has the largest free-tier daily quota.
+let model = process.env.GEMINI_MODEL || null;
+const version = (name) => parseFloat((name.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
+async function resolveModel(ai) {
+  if (model) return model;
+  const usable = [];
+  for await (const m of await ai.models.list({ config: { pageSize: 100 } })) {
+    const name = String(m.name || "").replace(/^models\//, "");
+    if (!(m.supportedActions || []).includes("generateContent")) continue;
+    if (!/^gemini-[\d.]+-flash(-lite)?$/.test(name)) continue; // stable text models only: no preview/exp/latest variants
+    usable.push(name);
+  }
+  const pick = (re) => usable.filter((n) => re.test(n)).sort((a, b) => version(b) - version(a))[0];
+  model = pick(/-flash-lite$/) || pick(/-flash$/) || null;
+  if (!model) throw new Error("No usable Gemini Flash model found for this key");
+  console.log("Using Gemini model:", model);
+  return model;
+}
 
 const ALLOWED_ORIGINS = new Set([
   "https://karthiksaraf.dev",
@@ -74,7 +92,7 @@ export default async function handler(req, res) {
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const response = await ai.models.generateContent({
-      model: MODEL,
+      model: await resolveModel(ai),
       contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
       config: {
         systemInstruction: SYSTEM_PROMPT,
@@ -96,7 +114,8 @@ export default async function handler(req, res) {
     return res.status(200).json({ answer, sources });
   } catch (error) {
     if (error instanceof ApiError) {
-      console.error(`Gemini API error ${error.status} (model ${MODEL}):`, error.message);
+      console.error(`Gemini API error ${error.status} (model ${model}):`, error.message);
+      if (error.status === 404 && !process.env.GEMINI_MODEL) model = null; // model retired: rediscover next time
       if (error.status === 429) {
         return res.status(503).json({ error: "The assistant has used up its free capacity for now. Try again later, or email Karthik at karthik@myjobsmail.com." });
       }

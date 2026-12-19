@@ -43,6 +43,6 @@ python3 -m http.server 8000
 
 Hosted on Vercel. Every push to `main` deploys automatically.
 
-The chat needs one environment variable in the Vercel project: `GEMINI_API_KEY` (Production), from Google AI Studio. Optional: `GEMINI_MODEL` to choose the model (default `gemini-3.8-flash-lite`, which has the most generous free-tier daily quota). Without a key the chat replies that it isn't available; the rest of the site is unaffected. The function's own rate limits are per instance and best-effort; Gemini's quota is the hard ceiling.
+The chat needs one environment variable in the Vercel project: `GEMINI_API_KEY` (Production), from Google AI Studio. Optional: `GEMINI_MODEL` to choose the model (default: the newest stable Flash-Lite model the key can use, found automatically; Flash-Lite has the most generous free-tier daily quota). Without a key the chat replies that it isn't available; the rest of the site is unaffected. The function's own rate limits are per instance and best-effort; Gemini's quota is the hard ceiling.
 
 To change what the chat knows, edit `api/_corpus.js`. Keep every statement true; the assistant repeats it.
