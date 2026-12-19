@@ -2,7 +2,7 @@
 
 Personal portfolio for a Forward Deployed Engineer. Plain HTML, CSS and JavaScript with no build step.
 
-**Live:** _added after first deploy_
+**Live:** https://karthik-saraf.vercel.app
 
 ## What's inside
 
