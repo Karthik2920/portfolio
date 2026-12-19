@@ -94,7 +94,8 @@ export default async function handler(req, res) {
       console.error(`Anthropic API error ${error.status}:`, error.message);
       return res.status(503).json({ error: "The assistant isn't available right now." });
     }
+    // Most often a missing ANTHROPIC_API_KEY (the SDK throws before any request is sent).
     console.error("Unexpected error:", error);
-    return res.status(500).json({ error: "Something went wrong." });
+    return res.status(503).json({ error: "The assistant isn't available right now." });
   }
 }
