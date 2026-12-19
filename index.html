@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Karthik Saraf</title>
+<meta name="claude:search" content="A personal portfolio website for a forward deployed engineer, styled like a minimal product launch page. Visitors scroll through an animated systems diagram, work history, a process section, a project carousel and two live simulations: a data migration they can kill and resume, and a budget slider that picks the cheapest recovery plan from 81 strategies. Includes a command menu, scrolling skill rows and a contact section in clean white and black bands with a blue accent.">
+<meta name="description" content="Karthik Saraf: Forward Deployed Engineer building Python, FastAPI, React and ML integrations that ship to production.">
+<meta property="og:title" content="Karthik Saraf · Forward Deployed Engineer">
+<meta property="og:description" content="Software that ships. Systems that finally talk. Python, FastAPI, React and ML from spec to rollout.">
+<!-- TODO: after deploying, make this an absolute URL, e.g. https://yourdomain.com/og.png -->
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="bar" id="bar"></div>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a href="#top" class="brand"><span class="avatar sm"><img src="photo.jpg" alt="" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="#work">Work</a>
+      <a href="#projects">Projects</a>
+      <a href="#demos">Demos</a>
+      <a href="#skills">Skills</a>
+      <button type="button" class="kbtn" id="kbtn" aria-label="Open command menu"><span id="kkey">⌘K</span></button>
+      <a href="#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap hero-copy">
+      <p class="kicker rv">Forward Deployed Engineer</p>
+      <h1 class="rv">Software that ships.<br><span class="dim">Systems that finally talk.</span></h1>
+      <p class="lede rv">I turn complicated customer requirements into production software and machine learning, using Python, FastAPI, React and SQL, from the first spec to rollout.</p>
+      <div class="ctas rv">
+        <a class="btn" href="#demos">Try a live demo</a>
+        <a class="link cv" href="resume.pdf" target="_blank" rel="noopener">View résumé <span aria-hidden="true">›</span></a>
+      </div>
+    </div>
+    <div class="stage rv" id="stage">
+      <canvas id="flow" aria-label="Animated diagram: clinic, payer and CRM data flowing through a FastAPI service into PostgreSQL, a React dashboard and an ML model"></canvas>
+    </div>
+  </section>
+
+  <section class="story" id="story">
+    <div class="pin">
+      <p class="wrap words" id="words">Three years of connecting systems that were never designed to work together. Clinic billing, payer responses, sales CRMs. Mapped, automated, monitored and shipped.</p>
+    </div>
+  </section>
+
+  <section class="dark numbers">
+    <div class="wrap">
+      <h2 class="rv">Measured in outcomes.</h2>
+      <div class="grid4">
+        <div class="stat rv"><b data-to="28" data-suf="%">0</b><span>less manual exception review at Athelas</span></div>
+        <div class="stat rv"><b data-to="8" data-pre="+" data-suf=" pts">0</b><span>held-out precision over a logistic regression baseline at ZOHO</span></div>
+        <div class="stat rv"><b data-to="12000">0</b><span>lead records scored per batch with automated validation</span></div>
+        <div class="stat rv"><b data-to="600" data-suf="K+">0</b><span>sales records through a Bronze, Silver and Gold pipeline</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="wrap">
+      <h2 class="rv">Work.</h2>
+      <article class="job glow rv">
+        <div class="job-head">
+          <div>
+            <h3>Athelas</h3>
+            <p class="role">Forward Deployed Engineer</p>
+          </div>
+          <p class="when">Jan 2026 – Present<br>Remote, USA</p>
+        </div>
+        <ul>
+          <li>Translated clinic intake, eligibility and billing requirements into integration specs covering practice records, payer responses and exception paths.</li>
+          <li>Built Python and FastAPI services that sync insurance verification and claim updates across 3 workflow stages, with exceptions exposed through PostgreSQL-backed APIs.</li>
+          <li>Shipped React dashboards for eligibility mismatches, rejected claims and retries, so billing teams stopped reconciling legacy systems by hand.</li>
+          <li>Automated payer payload reconciliation with validated field mappings and retry logic, <mark>cutting manual review time by 28%</mark>.</li>
+          <li>Deployed Docker-based integrations and chased intermittent production failures through structured logs, API traces and SQL checks during customer rollout.</li>
+        </ul>
+        <div class="tags"><span>Python</span><span>FastAPI</span><span>React</span><span>PostgreSQL</span><span>Docker</span></div>
+      </article>
+      <article class="job glow rv">
+        <div class="job-head">
+          <div>
+            <h3>ZOHO</h3>
+            <p class="role">ML Engineer</p>
+          </div>
+          <p class="when">Mar 2022 – Jul 2024<br>Chennai, India</p>
+        </div>
+        <ul>
+          <li>Built time-aware training sets from historical leads, accounts and outcomes with SQL and Pandas, excluding post-conversion leakage.</li>
+          <li>Engineered behavioural and recency features and trained gradient boosting classifiers, <mark>improving held-out precision by 8 points</mark>.</li>
+          <li>Tuned thresholds against drift, class imbalance and false positives to favour commercially meaningful signals over inflated accuracy.</li>
+          <li>Operationalised batch inference with validation checks for 12,000 lead records feeding sales prioritisation.</li>
+        </ul>
+        <div class="tags"><span>Scikit-learn</span><span>SQL</span><span>Pandas</span><span>Feature engineering</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="how alt" id="how">
+    <div class="wrap">
+      <h2 class="rv">How I work.</h2>
+      <p class="lede rv">Forward deployed means owning the whole path, from a customer’s messy reality to software their team relies on.</p>
+      <div class="steps" id="steps">
+        <div class="step rv"><h3>Discover</h3><p>Sit with the people doing the work. Map their records, edge cases and exception paths before writing code.</p><span>Requirements · data mapping</span></div>
+        <div class="step rv"><h3>Specify</h3><p>Turn it into an integration spec: field mappings, failure modes, retry rules and what success looks like.</p><span>Specs · schemas · SQL checks</span></div>
+        <div class="step rv"><h3>Build</h3><p>Ship small services and the screens people need, with validation around every mapping.</p><span>Python · FastAPI · React</span></div>
+        <div class="step rv"><h3>Roll out</h3><p>Deploy, watch the logs, chase intermittent failures and refine alongside the customer’s team.</p><span>Docker · logs · traces</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="projects" id="projects">
+    <div class="wrap row-head">
+      <h2 class="rv">Projects.</h2>
+      <div class="arrows">
+        <button type="button" id="prev" aria-label="Previous project">‹</button>
+        <button type="button" id="next" aria-label="Next project">›</button>
+      </div>
+    </div>
+    <div class="rail" id="rail" tabindex="0" aria-label="Projects"></div>
+  </section>
+
+  <section class="demos alt" id="demos">
+    <div class="wrap">
+      <h2 class="rv">Don’t take my word for it.</h2>
+      <p class="lede rv">Two projects rebuilt as live simulations. Break them.</p>
+      <div class="seg rv" role="tablist" aria-label="Demos">
+        <button type="button" role="tab" id="t-cut" data-tab="cut" aria-selected="true" aria-controls="p-cut">Cutover</button>
+        <button type="button" role="tab" id="t-dock" data-tab="dock" aria-selected="false" aria-controls="p-dock" tabindex="-1">Dockside</button>
+      </div>
+
+      <div class="demo rv" id="p-cut" role="tabpanel" aria-labelledby="t-cut">
+        <div class="demo-head">
+          <div>
+            <h3>Kill a migration halfway. Watch it recover.</h3>
+            <p>1,000 CRM contacts, committed in transactions every 50 rows. Stop the process whenever you like, then resume. Flip the switch to see what happens without checkpoints.</p>
+          </div>
+          <label class="switch"><input type="checkbox" id="naive"><span>Without checkpoints</span></label>
+        </div>
+        <div class="cells" id="cells" aria-hidden="true"></div>
+        <div class="meters">
+          <div class="meter"><b id="mCommit">0</b><span><i class="dot c"></i>Committed</span></div>
+          <div class="meter"><b id="mFlight">0</b><span><i class="dot u"></i>In flight</span></div>
+          <div class="meter"><b id="mCk">0</b><span>Last checkpoint</span></div>
+          <div class="meter"><b id="mDup">0</b><span><i class="dot d"></i>Duplicate emails</span></div>
+        </div>
+        <div class="ctrl">
+          <button type="button" class="btn" id="cRun">Start migration</button>
+          <button type="button" class="btn ghost" id="cKill" disabled>Kill process</button>
+          <button type="button" class="link" id="cReset">Reset</button>
+        </div>
+        <ol class="log" id="cLog" aria-live="polite"></ol>
+        <p class="note">Illustrative simulation of Cutover’s checkpoint, rollback and idempotent resume logic.</p>
+      </div>
+
+      <div class="demo" id="p-dock" role="tabpanel" aria-labelledby="t-dock" hidden>
+        <div class="demo-head">
+          <div>
+            <h3>A supplier slips. Pick the cheapest recovery.</h3>
+            <p>Four orders are hit. Each can wait and pay a late penalty, be expedited, or move to an alternate supplier with room for two orders. That makes 81 strategies. Set the cash you can spend now.</p>
+          </div>
+        </div>
+        <div class="dock">
+          <div>
+            <label class="range" for="budget">Upfront budget <output id="bOut">$400</output></label>
+            <input type="range" id="budget" min="0" max="1200" step="50" value="400">
+            <svg id="plot" role="img" aria-label="Scatter of 81 strategies: upfront spend against total cost"></svg>
+          </div>
+          <div class="plan">
+            <p class="when">Best plan within budget</p>
+            <p class="total" id="dTotal">$0</p>
+            <p class="ontime" id="dOn"></p>
+            <ul id="dPlan"></ul>
+            <div class="vs" id="dVs"></div>
+          </div>
+        </div>
+        <p class="note">Illustrative recreation of Dockside’s synthetic scenario: $1,700 if you wait it out, $850 at best.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="skills" id="skills">
+    <div class="wrap">
+      <h2 class="rv">The toolkit.</h2>
+      <p class="lede rv">From model training to the API that serves it and the dashboard people actually use.</p>
+    </div>
+    <div class="marquee" id="marquee"></div>
+    <div class="wrap edu">
+      <div class="rv">
+        <p class="when">Aug 2024 – May 2026</p>
+        <h3>M.S. Data Science</h3>
+        <p>University of North Texas · GPA 3.9</p>
+      </div>
+      <div class="rv">
+        <p class="when">Sep 2020 – May 2024</p>
+        <h3>B.Tech Computer Science</h3>
+        <p>SRM IST Chennai · CGPA 9.32</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark contact" id="contact">
+    <div class="wrap">
+      <div class="avatar lg rv"><img src="photo.jpg" alt="Karthik Saraf" onerror="this.remove()"><span>KS</span></div>
+      <h2 class="rv">Let’s build something<br>that ships.</h2>
+      <p class="lede rv">Open to forward deployed, solutions and applied ML engineering roles.</p>
+      <div class="ctas rv">
+        <button type="button" class="btn" id="copy">Copy email</button>
+        <a class="link" href="mailto:karthik@myjobsmail.com">karthik@myjobsmail.com</a>
+      </div>
+      <div class="social rv">
+        <a id="lnLinkedIn" href="https://www.linkedin.com/in/karthik-saraf-6b12b4247/" target="_blank" rel="noopener">LinkedIn ›</a>
+        <a id="lnGitHub" href="https://github.com/Karthik2920" target="_blank" rel="noopener">GitHub ›</a>
+        <a class="cv" href="resume.pdf" target="_blank" rel="noopener">Résumé ›</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">© 2026 Karthik Saraf · Texas, USA · Press <span id="kfoot">⌘K</span> to get around</div>
+</footer>
+
+<div class="pal" id="pal" hidden>
+  <div class="pal-box" role="dialog" aria-modal="true" aria-label="Command menu">
+    <input id="palq" type="text" placeholder="Jump to or do…" autocomplete="off" spellcheck="false">
+    <ul id="pall" role="listbox"></ul>
+    <p class="pal-foot">↑ ↓ to move · Enter to select · Esc to close</p>
+  </div>
+</div>
+
+<div class="rvw" id="rvw" role="dialog" aria-modal="true" aria-label="Résumé" hidden>
+  <div class="rvw-bar">
+    <b>Karthik Saraf · Résumé</b>
+    <div class="rvw-act">
+      <a class="btn sm" id="rvDl" href="resume.pdf" download="Karthik-Saraf-Resume.pdf">Download PDF</a>
+      <button type="button" class="rvw-x" id="rvClose" aria-label="Close résumé">×</button>
+    </div>
+  </div>
+  <div class="rvw-pages" id="rvPages"></div>
+</div>
+
+<script src="script.js"></script>
+<!-- Vercel Web Analytics -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="demos.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
