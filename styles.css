@@ -108,14 +108,14 @@ mark{background:none;color:var(--accent);font-weight:600}
 .rail::-webkit-scrollbar{display:none}
 .card{flex:0 0 min(84vw,420px);scroll-snap-align:start;background:var(--card);border-radius:28px;overflow:hidden;
   display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s;box-shadow:0 2px 12px rgba(0,0,0,.04)}
-.card:hover{transform:scale(1.015);box-shadow:0 18px 50px rgba(0,0,0,.12)}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.10)}
 .art{height:220px;display:grid;place-items:center}
 .art svg{width:72%;height:72%;overflow:visible}
 .card-body{padding:28px;display:flex;flex-direction:column;gap:12px;flex:1}
 .card h3{font-size:26px}
 .card p{margin:0;color:var(--mute);font-size:16px}
-.card .big{font-size:15px;color:var(--ink);margin-top:auto;padding-top:8px;font-weight:600}
-.card .tags{margin-top:4px}
+.card .big{font-size:15px;color:var(--ink);padding-top:4px;font-weight:600}
+.card .tags{margin-top:auto;padding-top:12px}
 .card .tags span{background:var(--alt);border:0}
 
 /* skills marquee */
@@ -172,11 +172,6 @@ mark{background:none;color:var(--accent);font-weight:600}
 .kbtn:hover{color:var(--ink);border-color:var(--mute)}
 @media(max-width:520px){.kbtn{display:none}}
 
-/* spotlight on cards */
-.glow,.card{position:relative;isolation:isolate}
-.glow::after,.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
-  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%)}
-.glow:hover::after,.card:hover::after{opacity:1}
 
 /* projects sit on white now */
 .card{background:var(--alt);box-shadow:none}
@@ -297,7 +292,7 @@ button.link{background:none;border:0}
 .rvw-pages img{width:min(880px,100%);height:auto;background:#fff;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .4s var(--ease)}
 .rvw-msg{color:#fff;margin:auto;font-size:17px}
 @media(prefers-reduced-motion:reduce){.rvw,.rvw-pages img{animation:none}}
-.card-links{display:flex;flex-wrap:wrap;gap:4px 22px}
+.card-links{display:flex;flex-wrap:wrap;gap:4px 22px;padding-top:2px}
 .cells:empty{aspect-ratio:2.5}
 .plan .sub{margin:18px 0 4px;font-weight:600;color:var(--ink)}
 .act.late{background:rgba(255,59,48,.12);color:#d70015}

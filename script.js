@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 /* ---------- data ---------- */
 const projects = [
   { name: 'RAG Pipeline', sub: 'Real-time ingestion and retrieval',
-    text: 'Chunks PDFs and Markdown, tags source metadata, prevents duplicate indexing and stores embeddings in ChromaDB. Three LangGraph nodes retrieve, generate and evaluate answers with citations.',
+    text: 'Team project (Corpus Architect). Chunks PDFs and Markdown, tags source metadata, skips duplicates and stores embeddings in ChromaDB. Three LangGraph nodes rewrite the question, retrieve, and answer with citations, or refuse.',
     big: 'Answers scored out of 10, with hallucination safeguards',
     tags: ['LangChain', 'LangGraph', 'ChromaDB', 'Streamlit'], bg: '#0b0b0f', art: 'rag', cs: 'rag-agent', repo: 'rag-agent' },
   { name: 'Pharma Sales Analytics', sub: 'Medallion data pipeline',
@@ -57,12 +57,12 @@ rail.innerHTML = projects.map(p => `
       <h3>${p.name}</h3>
       <p>${p.text}</p>
       <p class="big">${p.big}</p>
+      <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
       <div class="card-links">
         <a class="link try" href="/projects/${p.cs}">Case study ›</a>
         ${p.demo ? `<a class="link try" href="#demos" data-tab="${p.demo}">Live demo ›</a>` : ''}
         <a class="link try" href="https://github.com/Karthik2920/${p.repo}" target="_blank" rel="noopener">Code ›</a>
       </div>
-      <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
     </div>
   </article>`).join('');
 
@@ -163,14 +163,6 @@ copyBtn.addEventListener('click', copyEmail);
 const stepsIO = new IntersectionObserver(([e]) => { if (e.isIntersecting) { e.target.classList.add('in'); stepsIO.disconnect(); } }, { threshold: .4 });
 stepsIO.observe($('steps'));
 
-/* ---------- spotlight that follows the pointer ---------- */
-document.addEventListener('pointermove', e => {
-  const el = e.target.closest?.('.glow,.card');
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-  el.style.setProperty('--my', (e.clientY - r.top) + 'px');
-}, { passive: true });
 
 /* ---------- command menu (⌘K / Ctrl K) ---------- */
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
