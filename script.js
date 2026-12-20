@@ -150,7 +150,7 @@ rail.addEventListener('keydown', e => {
 });
 
 /* ---------- copy email ---------- */
-const EMAIL = 'karthik@myjobsmail.com';
+const EMAIL = 'karthiksaraf67@gmail.com';
 const copyBtn = $('copy');
 const copyEmail = async () => {
   try { await navigator.clipboard.writeText(EMAIL); copyBtn.textContent = 'Copied ✓'; }

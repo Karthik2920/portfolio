@@ -67,7 +67,7 @@ function cleanMessages(raw) {
   return msgs;
 }
 
-const UNAVAILABLE = "The assistant isn't available right now. You can email Karthik at karthik@myjobsmail.com.";
+const UNAVAILABLE = "The assistant isn't available right now. You can email Karthik at karthiksaraf67@gmail.com.";
 
 export default async function handler(req, res) {
   const origin = req.headers.origin || "";
@@ -106,7 +106,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ answer: "I can't help with that one. I can answer questions about Karthik's work, projects and experience.", sources: [] });
     }
     let answer = (response.text || "").trim();
-    if (!answer) answer = "I don't have an answer for that. You can email Karthik at karthik@myjobsmail.com.";
+    if (!answer) answer = "I don't have an answer for that. You can email Karthik at karthiksaraf67@gmail.com.";
     if (finish === "MAX_TOKENS") answer += " …";
 
     const ids = new Set(SOURCES.map((s) => s.id));
@@ -118,7 +118,7 @@ export default async function handler(req, res) {
       console.error(`Gemini API error ${error.status} (model ${model}):`, error.message);
       if (error.status === 404 && !process.env.GEMINI_MODEL) model = null; // model retired: rediscover next time
       if (error.status === 429) {
-        return res.status(503).json({ error: "The assistant has used up its free capacity for now. Try again later, or email Karthik at karthik@myjobsmail.com." });
+        return res.status(503).json({ error: "The assistant has used up its free capacity for now. Try again later, or email Karthik at karthiksaraf67@gmail.com." });
       }
       return res.status(503).json({ error: UNAVAILABLE });
     }

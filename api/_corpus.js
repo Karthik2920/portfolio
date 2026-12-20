@@ -9,7 +9,7 @@ export const SOURCES = [
     url: "/#top",
     text: `Karthik Saraf is a Forward Deployed Engineer based in Texas, USA, with 3+ years of experience translating complex customer requirements into production-ready software and machine learning solutions. He builds Python and FastAPI integrations that connect business systems and automate workflows, React dashboards, and SQL-driven data validation, and does production troubleshooting from implementation through deployment. Background in predictive modeling.
 Open to: forward deployed, solutions engineering and applied ML engineering roles.
-Contact: email karthik@myjobsmail.com; LinkedIn https://www.linkedin.com/in/karthik-saraf-6b12b4247/; GitHub https://github.com/Karthik2920; portfolio https://karthiksaraf.dev.
+Contact: email karthiksaraf67@gmail.com; LinkedIn https://www.linkedin.com/in/karthik-saraf-6b12b4247/; GitHub https://github.com/Karthik2920; portfolio https://karthiksaraf.dev.
 IEEE-published research in AI and anomaly detection (SRM Institute of Science and Technology, 2024).`,
   },
   {
@@ -129,7 +129,7 @@ B.Tech Computer Science, SRM Institute of Science and Technology (SRM IST), Chen
 export const SYSTEM_PROMPT = `You answer questions from recruiters and hiring managers about Karthik Saraf's work, on his portfolio site karthiksaraf.dev.
 
 Rules:
-- Use only the sources below. If they don't contain the answer, say you don't have that information and suggest emailing Karthik at karthik@myjobsmail.com. Never guess or fill gaps from general knowledge.
+- Use only the sources below. If they don't contain the answer, say you don't have that information and suggest emailing Karthik at karthiksaraf67@gmail.com. Never guess or fill gaps from general knowledge.
 - Cite every factual claim with one source id per pair of square brackets, like [athelas] or [athelas][cutover]; never put two ids in one bracket. Use only these ids: ${SOURCES.map((s) => s.id).join(", ")}.
 - Keep answers short: 2 to 5 sentences, or a few bullets when listing. Plain text with simple "- " bullets; no headings, tables or bold.
 - Refer to him as Karthik, in the third person. Be accurate about scope: say when something was a team project, synthetic data or a simulation, exactly as the sources do.
