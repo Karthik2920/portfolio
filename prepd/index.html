@@ -205,7 +205,7 @@ async function yourTurn() {
   mic.timer = setInterval(() => { ear.getFloatTimeDomainData(buf); let sum = 0; for (const x of buf) sum += x * x; const db = 10 * Math.log10(sum / buf.length + 1e-10); levels.push(db); bars.forEach((b, i) => { const l = levels[levels.length - bars.length + i] ?? -60; b.style.transform = `scaleY(${Math.max(.05, Math.min(1, (l + 55) / 40)).toFixed(2)})`; }); const left = LONG - (performance.now() - t0) / 1000; $("#left").textContent = `Go. ${Math.max(0, Math.ceil(left))} seconds left`; if (left <= 0) finish(); }, 50);
   $("#stop").onclick = finish;
 }
-$("#bars").innerHTML = "<i></i>".repeat(28); $("#turn").onclick = $("#retry").onclick = yourTurn; addEventListener("pagehide", hangUp);
+$("#bars").innerHTML = "<i></i>".repeat(28); $("#turn").onclick = $("#retry").onclick = () => { played = true; yourTurn(); }; addEventListener("pagehide", hangUp);
 
 // Her eyes follow you.
 if (!calm) addEventListener("pointermove", (e) => { const m = $("#maya"), b = m.getBoundingClientRect(); if (b.bottom < 0) return; const x = e.clientX - (b.left + b.width / 2), y = e.clientY - (b.top + b.height * .4), d = Math.hypot(x, y) || 1, k = Math.min(1, d / 260); m.style.setProperty("--ex", (x / d * 7 * k).toFixed(1) + "px"); m.style.setProperty("--ey", (y / d * 5 * k).toFixed(1) + "px"); }, { passive: true });
@@ -216,14 +216,16 @@ function plan(k) { const [title, ...steps] = PLANS[k], box = $("#plan"), h = doc
 document.querySelectorAll("[data-plan]").forEach((b) => (b.onclick = () => plan(b.dataset.plan))); plan("tomorrow");
 
 // Footsteps and the door: only if you ask, and only fetched then.
-let hearing = false, lastStep = 0, wasOpen = false;
-$("#hear").onclick = async () => {
-  hearing = !hearing; const b = $("#hear"); b.setAttribute("aria-pressed", hearing); b.textContent = hearing ? "Stop the sound" : "Hear the hallway";
+let played = false, near = false, hearing = false, lastStep = 0, wasOpen = false;
+async function hear(want) {
+  if (want === hearing) return; hearing = want; const b = $("#hear"); b.setAttribute("aria-pressed", hearing); b.textContent = hearing ? "Stop the sound" : "Hear the hallway";
   if (hearing && !window.sound) await new Promise((ok) => { const t = document.createElement("script"); t.src = "/prepd/sound.js"; t.onload = t.onerror = ok; document.head.append(t); });
   if (!window.sound) return; if (hearing) { for (const n of ["stepA", "stepB", "door", "lamp"]) await sound.render(n).catch(() => {}); } sound.turn(hearing);
-};
-function hallSound(p) { const open = p > .7 && p < 1; if (hearing && window.sound) { if (p > 0 && p < 1 && Math.abs(p - lastStep) > .03) { sound.step(); lastStep = p; } if (open && !wasOpen && p < .9) sound.play("door"); } wasOpen = open; }
-$("#play").onclick = () => { show(); $("#mute").focus({ preventScroll: true }); }; $("#again").onclick = show;
+}
+$("#hear").onclick = () => hear(!hearing);
+// Anyone who has just listened to Maya hears the hallway too (see hallSound).
+function hallSound(p) { if (p > 0 && p < 1 && !near) { near = true; if (played && !muted) hear(true); } const open = p > .7 && p < 1; if (hearing && window.sound) { if (p > 0 && p < 1 && Math.abs(p - lastStep) > .03) { sound.step(); lastStep = p; } if (open && !wasOpen && p < .9) sound.play("door"); } wasOpen = open; }
+$("#play").onclick = () => { played = true; show(); $("#mute").focus({ preventScroll: true }); }; $("#again").onclick = show;
 $("#mute").onclick = () => { muted = !muted; Object.values(clips).forEach((a) => (a.muted = muted)); $("#mute").textContent = muted ? "Turn sound on" : "Turn sound off"; };
 // Scrolling walks you down the hall.
 const hall = $("#hall"), world = $(".world"), caps = [...document.querySelectorAll(".caps li")]; let due = false;

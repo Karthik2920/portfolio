@@ -29,8 +29,8 @@
   };
   // name: [seconds, how much hallway echo, how to make it]
   const RECIPES = {
-    stepA: [0.3, 0.16, ({ n, t }) => { t(0, 0.004, 0.09, 0.5, 92, 52); n(0, 0.006, 0.07, 0.34, "lowpass", 520, 180); n(0.055, 0.008, 0.06, 0.1, "bandpass", 1500, 900); }],
-    stepB: [0.3, 0.16, ({ n, t }) => { t(0, 0.004, 0.08, 0.44, 82, 48); n(0, 0.006, 0.08, 0.3, "lowpass", 440, 160); n(0.062, 0.008, 0.055, 0.09, "bandpass", 1250, 800); }],
+    stepA: [0.3, 0.16, ({ n, t }) => { t(0, 0.004, 0.09, 0.3, 150, 80); n(0, 0.004, 0.08, 0.6, "bandpass", 620, 330, 0.9); n(0.055, 0.008, 0.06, 0.2, "bandpass", 1500, 900); }],
+    stepB: [0.3, 0.16, ({ n, t }) => { t(0, 0.004, 0.08, 0.28, 132, 72); n(0, 0.004, 0.09, 0.56, "bandpass", 520, 290, 0.9); n(0.062, 0.008, 0.055, 0.18, "bandpass", 1250, 800); }],
     door: [1.3, 0.3, ({ n, t, creak }) => { n(0, 0.001, 0.025, 0.5, "bandpass", 2300, 1500, 3); t(0.004, 0.001, 0.03, 0.2, 640, 380, "triangle"); n(0.09, 0.001, 0.035, 0.35, "bandpass", 1300, 800, 2); creak(0.2, 0.62, 0.5, 430, 660); n(0.2, 0.3, 0.6, 0.05, "lowpass", 700, 300); }],
     shut: [0.9, 0.34, ({ n, t }) => { n(0, 0.12, 0.06, 0.06, "lowpass", 500, 900); t(0.16, 0.003, 0.2, 0.75, 96, 44); n(0.16, 0.002, 0.09, 0.5, "lowpass", 900, 200); n(0.215, 0.001, 0.022, 0.24, "bandpass", 2100, 1500, 3); }],
     wall: [1.6, 0.2, ({ n, t }) => { n(0, 0.45, 0.85, 0.32, "lowpass", 160, 420); t(0, 0.4, 0.8, 0.22, 46, 58); t(1.14, 0.004, 0.2, 0.4, 70, 42); }],
@@ -46,7 +46,7 @@
     snip: [0.3, 0.06, ({ n }) => { n(0, 0.012, 0.05, 0.3, "bandpass", 4200, 5600, 1.6); n(0.075, 0.002, 0.025, 0.4, "bandpass", 3000, 2300, 2); }],
     message: [0.4, 0.1, ({ t }) => { t(0, 0.006, 0.09, 0.2, 440, 520); t(0.07, 0.006, 0.2, 0.16, 659.3); }],
   };
-  const LEVEL = { stepA: 0.4, stepB: 0.4, pencil: 0.5, wall: 0.7, wrong: 0.6, right: 0.6, message: 0.55 };
+  const LEVEL = { stepA: 0.75, stepB: 0.75, lamp: 0.35, pencil: 0.5, wall: 0.7, wrong: 0.6, right: 0.6, message: 0.55 };
 
   // Render once, then reuse. The echo is a short burst of fading noise, like a carpeted corridor.
   function render(name) {
@@ -78,7 +78,7 @@
     if (now - (last[name] || -1e9) < every) return;
     last[name] = now;
     try {
-      if (!ctx) { ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = 0.34; out.connect(ctx.destination); }
+      if (!ctx) { ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = 0.8; out.connect(ctx.destination); }
       if (ctx.state === "suspended") await ctx.resume();
       const buf = await render(name);
       if (off || micOn() || performance.now() - now > 400) return; // too late to match what's on screen
