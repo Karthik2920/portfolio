@@ -46,7 +46,7 @@ Note: the "Eligibility" demo on the portfolio uses synthetic data and simplified
     id: "prepd",
     title: "Prepd · spoken interview practice",
     url: "/projects/prepd",
-    text: `Prepd (solo project, built with Claude Code; the code is private for now): a Mac app for practising interviews out loud. Electron, Node.js, Claude API, Vercel Functions, Redis.
+    text: `Prepd (solo project, built with Claude Code; code: github.com/Karthik2920/prepd): a Mac app for practising interviews out loud. Electron, Node.js, Claude API, Vercel Functions, Redis.
 - Reads the person's resume and the job, writes questions for that role, interviews them in a human-sounding voice, and gives one fix at a time before they say the answer again. Afterwards three AI interviewers discuss the candidate as practice, not as a prediction.
 - Speech recognition and the interviewers' voices run on the Mac, so recordings never leave it. Resume and answer text goes to an AI provider for feedback unless the person uses a local model.
 - Plain code checks every quote in the feedback against the person's own words and flags numbers they never gave.
