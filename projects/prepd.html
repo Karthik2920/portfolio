@@ -34,7 +34,7 @@
   <p class="kicker">Case study · AI product</p>
   <h1>Prepd: practise the interview out loud, before it counts.</h1>
   <p class="lede">A Mac app that reads your resume and the job, interviews you in a human voice, and gives you one thing to fix before you say it again.</p>
-  <div class="meta"><p><b>Role</b>Solo project: product, design, app and server, built with Claude Code</p><p><b>Stack</b>Electron, Node.js, Claude API, Vercel Functions, Redis</p><p><b>Try it</b><a href="/prepd">Meet Maya, or download it ›</a></p><p><b>Code</b>Private for now</p></div>
+  <div class="meta"><p><b>Role</b>Solo project: product, design, app and server, built with Claude Code</p><p><b>Stack</b>Electron, Node.js, Ollama, Whisper, Kokoro, Vercel Functions, Redis</p><p><b>Try it</b><a href="/prepd">Meet Maya, or download it ›</a></p><p><b>Code</b>Private for now</p></div>
 </div><section><div class="wrap">
 <h2>The problem</h2>
 <div class="prose">
@@ -54,10 +54,10 @@
 <div class="cards"><div class="dec"><h3>The AI suggests, code checks</h3><p>Every quote is compared with the person’s own words, and numbers they never gave are flagged. This is plain code, not a second AI call.</p><p class="cost">It proves a quote is real, not that the advice about it is good.</p></div><div class="dec"><h3>Voices stay on the Mac</h3><p>Speech recognition and the interviewers’ voices run on the computer, so recordings never leave it.</p><p class="cost">A download on first use, and it needs a recent Mac.</p></div><div class="dec"><h3>A server that only does its own jobs</h3><p>The app sends a task name, never instructions. The server keeps its own copy of the instructions for 15 tasks, so an invite code can’t be used as a general AI key.</p><p class="cost">A new AI feature means updating the server as well as the app.</p></div><div class="dec"><h3>Count the money before spending it</h3><p>Each request sets aside the most it could cost, then swaps that for the real cost. Limits hold per code and in total, even when many requests arrive together.</p><p class="cost">Close to a limit, a request can be refused that would have fitted.</p></div></div>
 </div></section><section><div class="wrap">
 <h2>Tested, and honest about limits</h2>
-<div class="figs"><div><b>113</b><span>automated tests: 99 for the app, 14 for the server</span></div><div><b>5</b><span>automatic click-throughs of the real app, checking every screen</span></div><div><b>15</b><span>AI tasks, each with a fixed answer format</span></div></div><ul class="list prose" style="margin-top:28px">
+<div class="figs"><div><b>125</b><span>automated tests: 105 for the app, 20 for the server</span></div><div><b>6</b><span>automatic click-throughs of the real app, checking every screen</span></div><div><b>15</b><span>AI tasks, each with a fixed answer format</span></div></div><ul class="list prose" style="margin-top:28px">
 <li>Just released; no results from real users yet</li>
 <li>Mac with an Apple chip only</li>
-<li>Resume and answer text goes to an AI provider for feedback, unless the person uses a local model. Prepd’s own server doesn’t save it</li>
+<li>The public app uses a free AI model on the Mac, so resumes and answers stay there. Its advice can be more general than a paid model’s</li>
 <li>The panel’s vote is practice, not a prediction of a real decision</li>
 </ul>
 </div></section><div class="wrap pager">
