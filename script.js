@@ -6,8 +6,8 @@ const $ = id => document.getElementById(id);
 const projects = [
   { name: 'Prepd', sub: 'Spoken interview practice for Mac',
     text: 'Reads your resume and the job, interviews you in a human voice, and gives one fix at a time. Code checks every quote against what you really said.',
-    big: 'Speech stays on the Mac, private test coming next',
-    tags: ['Electron', 'Node.js', 'Claude API', 'Vercel', 'Redis'], bg: '#3d0f1d', art: 'prepd', cs: 'prepd' },
+    big: 'Speech stays on the Mac. Free to download',
+    tags: ['Electron', 'Node.js', 'Claude API', 'Vercel', 'Redis'], bg: '#3d0f1d', art: 'prepd', cs: 'prepd', site: '/prepd' },
   { name: 'RAG Pipeline', sub: 'Real-time ingestion and retrieval',
     text: 'Team project (Corpus Architect). Chunks PDFs and Markdown, tags source metadata, skips duplicates and stores embeddings in ChromaDB. Three LangGraph nodes rewrite the question, retrieve, and answer with citations, or refuse.',
     big: 'Answers scored out of 10, with hallucination safeguards',
@@ -67,6 +67,7 @@ rail.innerHTML = projects.map(p => `
       <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
       <div class="card-links">
         <a class="link try" href="/projects/${p.cs}">Case study ›</a>
+        ${p.site ? `<a class="link try" href="${p.site}">Try it ›</a>` : ''}
         ${p.demo ? `<a class="link try" href="#demos" data-tab="${p.demo}">Live demo ›</a>` : ''}
         ${p.repo ? `<a class="link try" href="https://github.com/Karthik2920/${p.repo}" target="_blank" rel="noopener">Code ›</a>` : ''}
       </div>
@@ -186,6 +187,7 @@ const cmds = [
   { t: 'Try the Dockside demo', k: 'Demo', run: demo('dock') },
   { t: 'Skills and education', k: 'Section', run: go('#skills') },
   { t: 'Notes: technical write-ups', k: 'Page', run: () => { location.href = '/notes'; } },
+  { t: 'Prepd: try it or download it', k: 'Page', run: () => { location.href = '/prepd'; } },
   { t: 'Case study: Prepd', k: 'Page', run: () => { location.href = '/projects/prepd'; } },
   { t: 'Case study: Cutover', k: 'Page', run: () => { location.href = '/projects/cutover'; } },
   { t: 'Case study: Dockside', k: 'Page', run: () => { location.href = '/projects/dockside'; } },

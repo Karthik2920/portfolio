@@ -51,7 +51,7 @@ Note: the "Eligibility" demo on the portfolio uses synthetic data and simplified
 - Speech recognition and the interviewers' voices run on the Mac, so recordings never leave it. Resume and answer text goes to an AI provider for feedback unless the person uses a local model.
 - Plain code checks every quote in the feedback against the person's own words and flags numbers they never gave.
 - The server accepts only 15 fixed tasks, never instructions from the app. It sets aside the most a request could cost before running it, with limits per invite code and in total. It does not save resumes or answers.
-- 99 app tests, 14 server tests and 5 automated click-throughs of the app. Status in December 2026: preparing a small private test; there are no results from real users yet. Needs a Mac with an Apple chip.`,
+- 99 app tests, 14 server tests and 5 automated click-throughs of the app. Status in December 2026: free to download for Mac at https://karthiksaraf.dev/prepd; Windows is planned; there are no results from real users yet. Needs a Mac with an Apple chip.`,
   },
   {
     id: "cutover",
