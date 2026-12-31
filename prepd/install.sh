@@ -2,8 +2,8 @@
 # Installs Prepd on a Mac:  curl -fsSL https://karthiksaraf.dev/prepd/install.sh | sh
 # It downloads the app, checks it's exactly the file we published, and puts it in Applications. No password needed.
 set -eu
-VERSION="1.0.2"
-SUM="988ce6a72e8202173b6706f06ea6a4ad95ca7a8f026842d2d76dc6f89ca06b35"
+VERSION="1.0.3"
+SUM="2cf7673de3252dc7e7615dd682d0680e8af427b5408536a0e5c1e8fa9a7928cf"
 URL="${PREPD_URL:-https://github.com/Karthik2920/prepd-download/releases/download/v$VERSION/Prepd-$VERSION-arm64.dmg}"
 
 stop() { echo "$1" >&2; exit 1; }
