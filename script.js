@@ -4,6 +4,10 @@ const $ = id => document.getElementById(id);
 
 /* ---------- data ---------- */
 const projects = [
+  { name: 'Prepd', sub: 'Spoken interview practice for Mac',
+    text: 'Reads your resume and the job, interviews you in a human voice, and gives one fix at a time. Code checks every quote against what you really said.',
+    big: 'Speech stays on the Mac, private test coming next',
+    tags: ['Electron', 'Node.js', 'Claude API', 'Vercel', 'Redis'], bg: '#3d0f1d', art: 'prepd', cs: 'prepd' },
   { name: 'RAG Pipeline', sub: 'Real-time ingestion and retrieval',
     text: 'Team project (Corpus Architect). Chunks PDFs and Markdown, tags source metadata, skips duplicates and stores embeddings in ChromaDB. Three LangGraph nodes rewrite the question, retrieve, and answer with citations, or refuse.',
     big: 'Answers scored out of 10, with hallucination safeguards',
@@ -23,6 +27,9 @@ const projects = [
 ];
 
 const art = {
+  prepd: `<svg viewBox="0 0 200 120"><path d="M78 40H122V84H78Z" fill="#6b2038"/><path d="M92 84H108L150 120H50Z" fill="#ff4a1c"/>
+    <path d="M8 6L52 28V96L8 118Z" fill="#2440dc"/><path d="M192 6L148 28V96L192 118Z" fill="#2c7a55"/><rect x="90" y="50" width="20" height="34" fill="#ff4a1c"/>
+    <circle cx="46" cy="64" r="2.4" fill="#ffd9a0"/><circle cx="154" cy="64" r="2.4" fill="#ffd9a0"/><circle class="pulse" cx="106" cy="68" r="1.8" fill="#fff"/></svg>`,
   rag: `<svg viewBox="0 0 200 120">${[0,1,2].map(i=>`<rect x="${10+i*8}" y="${20+i*8}" width="46" height="60" rx="6" fill="#1d1d24" stroke="#3a3a46"/>`).join('')}
     ${[0,1,2,3].map(i=>`<rect x="${34}" y="${46+i*10}" width="${24-i*4}" height="3" rx="1.5" fill="#55556a"/>`).join('')}
     ${Array.from({length:18},(_,i)=>{const a=i*2.4,r=18+(i%5)*7;return `<circle class="pulse" style="animation-delay:${(i*.13).toFixed(2)}s" cx="${145+Math.cos(a)*r}" cy="${60+Math.sin(a)*r*.8}" r="${2.5+(i%3)}" fill="#2997ff"/>`}).join('')}
@@ -61,7 +68,7 @@ rail.innerHTML = projects.map(p => `
       <div class="card-links">
         <a class="link try" href="/projects/${p.cs}">Case study ›</a>
         ${p.demo ? `<a class="link try" href="#demos" data-tab="${p.demo}">Live demo ›</a>` : ''}
-        <a class="link try" href="https://github.com/Karthik2920/${p.repo}" target="_blank" rel="noopener">Code ›</a>
+        ${p.repo ? `<a class="link try" href="https://github.com/Karthik2920/${p.repo}" target="_blank" rel="noopener">Code ›</a>` : ''}
       </div>
     </div>
   </article>`).join('');
@@ -179,6 +186,7 @@ const cmds = [
   { t: 'Try the Dockside demo', k: 'Demo', run: demo('dock') },
   { t: 'Skills and education', k: 'Section', run: go('#skills') },
   { t: 'Notes: technical write-ups', k: 'Page', run: () => { location.href = '/notes'; } },
+  { t: 'Case study: Prepd', k: 'Page', run: () => { location.href = '/projects/prepd'; } },
   { t: 'Case study: Cutover', k: 'Page', run: () => { location.href = '/projects/cutover'; } },
   { t: 'Case study: Dockside', k: 'Page', run: () => { location.href = '/projects/dockside'; } },
   { t: 'Case study: RAG agent', k: 'Page', run: () => { location.href = '/projects/rag-agent'; } },

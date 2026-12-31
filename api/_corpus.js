@@ -43,6 +43,17 @@ Note: the "Eligibility" demo on the portfolio uses synthetic data and simplified
 - Documented model assumptions, reproducible evaluation splits and scoring exceptions; partnered with engineers to resolve schema mismatches and validate predictions during deployment testing.`,
   },
   {
+    id: "prepd",
+    title: "Prepd · spoken interview practice",
+    url: "/projects/prepd",
+    text: `Prepd (solo project, built with Claude Code; the code is private for now): a Mac app for practising interviews out loud. Electron, Node.js, Claude API, Vercel Functions, Redis.
+- Reads the person's resume and the job, writes questions for that role, interviews them in a human-sounding voice, and gives one fix at a time before they say the answer again. Afterwards three AI interviewers discuss the candidate as practice, not as a prediction.
+- Speech recognition and the interviewers' voices run on the Mac, so recordings never leave it. Resume and answer text goes to an AI provider for feedback unless the person uses a local model.
+- Plain code checks every quote in the feedback against the person's own words and flags numbers they never gave.
+- The server accepts only 15 fixed tasks, never instructions from the app. It sets aside the most a request could cost before running it, with limits per invite code and in total. It does not save resumes or answers.
+- 99 app tests, 14 server tests and 5 automated click-throughs of the app. Status in December 2026: preparing a small private test; there are no results from real users yet. Needs a Mac with an Apple chip.`,
+  },
+  {
     id: "cutover",
     title: "Cutover · recoverable CRM migration",
     url: "/projects/cutover",
@@ -103,7 +114,7 @@ Note: the "Eligibility" demo on the portfolio uses synthetic data and simplified
     title: "Where each skill is demonstrated",
     url: "/#skills",
     text: `Documented employer work: at Athelas, Python, FastAPI, REST APIs, React.js, PostgreSQL, SQL, API and data integration, workflow automation, Docker, debugging, technical documentation and system design. At ZOHO, SQL, Pandas, Scikit-learn, feature engineering, predictive modeling, model training and evaluation, data preprocessing, batch model deployment and data pipelines.
-Demonstrated in independent projects (not employer production): LangChain, LangGraph, RAG, vector embeddings, ChromaDB, Streamlit, LLM evaluation (RAG agent); PySpark, AWS Glue, S3, Parquet, Snowflake, Databricks, ETL (pharma pipeline); SQLite, CSV integration, transactional checkpoints, idempotent resume, rollback, GitHub Actions, CI and unit testing (Cutover); scenario modeling, HTTP APIs, data validation and automated testing (Dockside).
+Demonstrated in independent projects (not employer production): LangChain, LangGraph, RAG, vector embeddings, ChromaDB, Streamlit, LLM evaluation (RAG agent); PySpark, AWS Glue, S3, Parquet, Snowflake, Databricks, ETL (pharma pipeline); SQLite, CSV integration, transactional checkpoints, idempotent resume, rollback, GitHub Actions, CI and unit testing (Cutover); scenario modeling, HTTP APIs, data validation and automated testing (Dockside); Electron, Node.js, Claude API, streaming, structured outputs, serverless functions and Redis (Prepd).
 Listed on the résumé without a documented project: JavaScript and TypeScript beyond the project UIs, object-oriented design as a named practice, PyTorch, TensorFlow, NLP, Hugging Face Transformers, FAISS, NumPy, MongoDB, AWS EC2, AWS SageMaker, Kubernetes, MLflow, model monitoring, microservices. Karthik is comfortable discussing these but does not claim employer deployments with them. For example, the ZOHO model used Scikit-learn, not PyTorch or SageMaker, and the clinic workflow did not use MongoDB or Kubernetes.`,
   },
   {

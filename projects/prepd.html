@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepd case study · Karthik Saraf</title>
+<meta name="description" content="How Prepd, a Mac app for spoken interview practice, keeps AI feedback tied to what the person really said.">
+<meta property="og:title" content="Prepd case study">
+<meta property="og:description" content="How Prepd, a Mac app for spoken interview practice, keeps AI feedback tied to what the person really said.">
+<meta property="og:image" content="https://karthiksaraf.dev/og.png">
+<meta property="og:url" content="https://karthiksaraf.dev/projects/prepd">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://karthiksaraf.dev/projects/prepd">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Ctext x='32' y='42' font-family='-apple-system,Helvetica,Arial' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EKS%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="page">
+<header class="nav on">
+  <div class="nav-in">
+    <a href="/" class="brand"><span class="avatar sm"><img src="/photo.jpg" alt="" width="52" height="52" onerror="this.remove()"><span>KS</span></span>Karthik Saraf</a>
+    <nav class="links">
+      <a href="/#projects">Projects</a>
+      <a href="/notes">Notes</a>
+      <a href="/#demos">Demos</a>
+      <a href="/#contact" class="pill">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="article">
+<div class="wrap art-hero">
+  <p class="kicker">Case study · AI product</p>
+  <h1>Prepd: practise the interview out loud, before it counts.</h1>
+  <p class="lede">A Mac app that reads your resume and the job, interviews you in a human voice, and gives you one thing to fix before you say it again.</p>
+  <div class="meta"><p><b>Role</b>Solo project: product, design, app and server, built with Claude Code</p><p><b>Stack</b>Electron, Node.js, Claude API, Vercel Functions, Redis</p><p><b>Status</b>Preparing a small private test</p><p><b>Code</b>Private for now</p></div>
+</div><section><div class="wrap">
+<h2>The problem</h2>
+<div class="prose">
+<p>Most interview prep is reading. The interview is talking. People meet their own answers out loud for the first time in front of the person deciding, often with only a day or two to get ready.</p>
+<p>Prepd asks how long you have, then puts you in the chair. You answer by voice, get one clear fix, and say it better.</p>
+</div>
+<img src="/projects/img/prepd-question.jpg" alt="Prepd's interview room: Maya, the hiring manager, asks “Tell me about yourself.”" width="1360" height="860" loading="lazy" style="width:100%;height:auto;border-radius:22px;margin-top:28px">
+</div></section><section><div class="wrap">
+<h2>How it works</h2>
+<ol class="flow"><li><b>Resume + job</b><span>text pulled out on the Mac</span></li><li><b>Questions</b><span>written for this person and this role</span></li><li><b>Spoken answer</b><span>turned into text on the Mac</span></li><li class="hl"><b>Feedback, checked</b><span>quotes must match what was really said</span></li><li><b>Say it again</b><span>one fix at a time</span></li><li><b>The panel</b><span>three interviewers discuss you after you leave</span></li></ol>
+<div class="prose">
+<p>The app is a hallway of rooms: learn the job, collect your stories, chat, and the interview itself. Someone new to a field can learn the job’s main ideas first. Stories are told by talking, not typing.</p>
+</div>
+<img src="/projects/img/prepd-hall.jpg" alt="Prepd's hallway, with a door for each room: learn the job, chat, your stories and the interview" width="1360" height="860" loading="lazy" style="width:100%;height:auto;border-radius:22px;margin-top:28px">
+</div></section><section><div class="wrap">
+<h2>Decisions and trade-offs</h2>
+<div class="cards"><div class="dec"><h3>The AI suggests, code checks</h3><p>Every quote is compared with the person’s own words, and numbers they never gave are flagged. This is plain code, not a second AI call.</p><p class="cost">It proves a quote is real, not that the advice about it is good.</p></div><div class="dec"><h3>Voices stay on the Mac</h3><p>Speech recognition and the interviewers’ voices run on the computer, so recordings never leave it.</p><p class="cost">A download on first use, and it needs a recent Mac.</p></div><div class="dec"><h3>A server that only does its own jobs</h3><p>The app sends a task name, never instructions. The server keeps its own copy of the instructions for 15 tasks, so an invite code can’t be used as a general AI key.</p><p class="cost">A new AI feature means updating the server as well as the app.</p></div><div class="dec"><h3>Count the money before spending it</h3><p>Each request sets aside the most it could cost, then swaps that for the real cost. Limits hold per code and in total, even when many requests arrive together.</p><p class="cost">Close to a limit, a request can be refused that would have fitted.</p></div></div>
+</div></section><section><div class="wrap">
+<h2>Tested, and honest about limits</h2>
+<div class="figs"><div><b>113</b><span>automated tests: 99 for the app, 14 for the server</span></div><div><b>5</b><span>automatic click-throughs of the real app, checking every screen</span></div><div><b>15</b><span>AI tasks, each with a fixed answer format</span></div></div><ul class="list prose" style="margin-top:28px">
+<li>No results from real users yet; the private test comes next</li>
+<li>Mac with an Apple chip only</li>
+<li>Resume and answer text goes to an AI provider for feedback, unless the person uses a local model. Prepd’s own server doesn’t save it</li>
+<li>The panel’s vote is practice, not a prediction of a real decision</li>
+</ul>
+</div></section><div class="wrap pager">
+  <a href="/projects/cutover"><small>Next case study</small><b>Cutover →</b></a>
+  <a href="/#projects"><small>Back to</small><b>All projects</b></a>
+</div>
+</main>
+<footer class="foot"><div class="wrap">© 2026 Karthik Saraf · <a href="/">karthiksaraf.dev</a></div></footer>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
