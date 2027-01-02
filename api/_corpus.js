@@ -54,6 +54,18 @@ Note: the "Eligibility" demo on the portfolio uses synthetic data and simplified
 - 99 app tests, 14 server tests and 5 automated click-throughs of the app. Status in December 2026: free to download for Mac at https://karthiksaraf.dev/prepd; Windows is planned; there are no results from real users yet. Needs a Mac with an Apple chip.`,
   },
   {
+    id: "quotecheck",
+    title: "Note · How Prepd checks the AI's quotes with plain code",
+    url: "/notes/prepd-quote-check",
+    text: `Note by Karthik (2 Jan 2027) on Prepd's grounding check, engine/ground.js in github.com/Karthik2920/prepd.
+- Prepd's feedback quotes the person's resume and spoken answer back to them. Before a quote is shown, plain code (not a second AI call) checks it is real.
+- Both texts are normalised first: Unicode folded, curly quotes and dashes made plain, bullets removed, lowercase, single spaces, because PDFs turn "don't" into "don’t" and lists into "• item".
+- A quote shortened with "..." passes only if every piece between the dots (3 characters or more) appears in the resume or the answer. Quotes that fail are dropped.
+- Every number in a suggested rewrite is compared with numbers in the resume and the answer; new numbers are flagged, and missing details are left as [placeholders]. Edge cases: v1, /v2, S3 and OAuth2 are names, not amounts; $50k and 10x still count; 1,200 equals 1200; HTTP status codes like 404 are skipped only when the answer is about an API.
+- Used by every feature that quotes the person: question evidence, the fit check, follow-up questions, rewritten answers and stories. Covered by automated tests.
+- Limits: it proves a quote is real, not that the advice is good; a real sentence can still be used out of context; it is strict, so fair paraphrases are dropped.`,
+  },
+  {
     id: "cutover",
     title: "Cutover · recoverable CRM migration",
     url: "/projects/cutover",

@@ -30,7 +30,7 @@ const ui = () => {
   run.textContent = { idle: 'Start migration', run: 'Migrating…', killed: 'Resume', done: 'Run again' }[S.phase];
   run.disabled = S.phase === 'run';
   $('cKill').disabled = S.phase !== 'run';
-  naive.disabled = S.phase === 'run' || S.phase === 'killed';
+  naive.disabled = false; // v2: always flippable; changing it resets the demo
 };
 const stop = () => { clearInterval(S.timer); S.timer = 0; };
 const commit = () => { for (let k = S.ckpt; k < S.i; k++) if (S.rows[k] === 1) setCell(k, 2); S.ckpt = S.i; };

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://karthiksaraf.dev/</loc><lastmod>2026-12-19</lastmod><priority>1.0</priority></url>
+  <url><loc>https://karthiksaraf.dev/</loc><lastmod>2027-01-02</lastmod><priority>1.0</priority></url>
   <url><loc>https://karthiksaraf.dev/prepd</loc><lastmod>2026-12-30</lastmod><priority>0.9</priority></url>
   <url><loc>https://karthiksaraf.dev/prepd/privacy</loc><lastmod>2026-12-30</lastmod><priority>0.3</priority></url>
   <url><loc>https://karthiksaraf.dev/projects/prepd</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
@@ -9,6 +9,7 @@
   <url><loc>https://karthiksaraf.dev/projects/rag-agent</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://karthiksaraf.dev/projects/pharma-pipeline</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://karthiksaraf.dev/notes</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
+  <url><loc>https://karthiksaraf.dev/notes/prepd-quote-check</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
   <url><loc>https://karthiksaraf.dev/notes/leakage-in-lead-scoring</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://karthiksaraf.dev/notes/idempotent-resume</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
   <url><loc>https://karthiksaraf.dev/notes/rag-that-says-i-dont-know</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
